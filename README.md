@@ -48,6 +48,7 @@ uvicorn app.main:app --reload
 - [系统架构](docs/architecture.md)
 - [开发路线图](docs/roadmap.md)
 - [贡献指南](CONTRIBUTING.md)
+- [微信小程序本地测试指南](docs/wechat-local-testing.md)
 
 ## 当前状态
 

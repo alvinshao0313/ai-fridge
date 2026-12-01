@@ -1,0 +1,22 @@
+{
+  "pages": [
+    { "path": "pages/home/index", "style": { "navigationStyle": "custom" } },
+    { "path": "pages/inventory/index", "style": { "navigationBarTitleText": "食材库存" } },
+    { "path": "pages/batch-detail/index", "style": { "navigationBarTitleText": "批次详情" } }
+  ],
+  "tabBar": {
+    "color": "#7A857C",
+    "selectedColor": "#5B9B62",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      { "pagePath": "pages/home/index", "text": "首页" },
+      { "pagePath": "pages/inventory/index", "text": "库存" }
+    ]
+  },
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarBackgroundColor": "#FFFFFF",
+    "backgroundColor": "#FFFFFF"
+  }
+}

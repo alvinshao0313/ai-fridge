@@ -7,6 +7,7 @@ const dateLabel = `${today.getMonth() + 1}月${today.getDate()}日`
 // V0.1 首页先呈现库存入口和待开发能力；接入家庭认证后再加载真实汇总数据。
 const featureCards = [
   { icon: '🥬', title: '食材库存', desc: '按批次查看数量、重量和存放位置', target: '/pages/inventory/index' },
+  { icon: '＋', title: '添加食材', desc: '手动录入食材名称、数量、重量和储存方式', target: '/pages/add-ingredient/index' },
   { icon: '🧊', title: '虚拟冰箱', desc: '冷藏、冷冻和常温储存位置', target: '' },
   { icon: '🧾', title: '小票导入', desc: '拍摄小票，识别后确认入库', target: '' },
 ]

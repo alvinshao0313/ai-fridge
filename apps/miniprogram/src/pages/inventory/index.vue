@@ -39,6 +39,7 @@ async function loadInventory() {
   }
 }
 
+const storageLabels: Record<string, string> = { fridge: '冷藏', freezer: '冷冻', pantry: '常温', other: '其他' }
 function addIngredient() {
   uni.navigateTo({ url: '/pages/add-ingredient/index' })
 }

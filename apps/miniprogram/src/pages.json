@@ -19,6 +19,12 @@
       }
     },
     {
+      "path": "pages/consume/index",
+      "style": {
+        "navigationBarTitleText": "记录食材消耗"
+      }
+    },
+    {
       "path": "pages/batch-detail/index",
       "style": {
         "navigationBarTitleText": "批次详情"

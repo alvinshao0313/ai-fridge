@@ -1,0 +1,10 @@
+/* uni-app 全局基础样式，保持微信与支付宝端视觉一致。 */
+@import './styles/theme.scss';
+
+view, text, button, input, textarea, picker {
+  box-sizing: border-box;
+}
+
+button::after {
+  border: 0;
+}

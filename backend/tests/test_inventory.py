@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 from fastapi.testclient import TestClient
 from app.core.database import Base, engine
 from app.main import app
+from app.models import IngredientAlias, Ingredient
 
 Base.metadata.create_all(bind=engine)
 client = TestClient(app)
@@ -103,3 +104,27 @@ def test_event_cannot_be_reversed_twice():
     second = client.post(f"/api/v1/inventory/events/{event['id']}/reverse")
     assert first.status_code == 201
     assert second.status_code == 409
+
+
+def test_default_household_is_created_once():
+    """单人开发模式重复请求默认家庭时返回同一个家庭。"""
+    first = client.get("/api/v1/households/default")
+    second = client.get("/api/v1/households/default")
+    assert first.status_code == 200
+    assert first.json()["id"] == second.json()["id"]
+
+
+def test_ingredient_search_matches_alias():
+    """按别名搜索时返回对应的标准食材，而不是重复创建别名食材。"""
+    household, ingredient, _ = make_batch()
+    from app.core.database import SessionLocal
+    with SessionLocal() as db:
+        db.add(IngredientAlias(
+            ingredient_id=ingredient["id"],
+            alias="测试番茄别名",
+            source="test",
+        ))
+        db.commit()
+    response = client.get("/api/v1/ingredients?q=测试番茄别名")
+    assert response.status_code == 200
+    assert any(item["id"] == ingredient["id"] for item in response.json())

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { getBatches, getIngredients } from '@/services/inventory'
+import { getDefaultHousehold } from '@/services/household'
 import type { Ingredient, IngredientBatch } from '@/types/inventory'
 
 const loading = ref(false)
@@ -8,7 +9,7 @@ const errorMessage = ref('')
 const keyword = ref('')
 const ingredients = ref<Ingredient[]>([])
 const batches = ref<IngredientBatch[]>([])
-const householdId = ref('') // V0.1 接入家庭创建/登录后从用户会话读取。
+const householdId = ref('')
 
 const ingredientMap = computed(() => new Map(ingredients.value.map(item => [item.id, item])))
 const rows = computed(() => batches.value.map(batch => ({
@@ -19,13 +20,11 @@ const rows = computed(() => batches.value.map(batch => ({
 })).filter(row => !keyword.value || row.ingredient?.canonical_name.includes(keyword.value)))
 
 async function loadInventory() {
-  if (!householdId.value) {
-    errorMessage.value = '库存页面已就绪。完成家庭创建与登录后，这里将显示你的真实库存。'
-    return
-  }
   loading.value = true
   errorMessage.value = ''
   try {
+    const household = await getDefaultHousehold()
+    householdId.value = household.id
     const [ingredientData, batchData] = await Promise.all([
       getIngredients(),
       getBatches(householdId.value),
@@ -39,6 +38,10 @@ async function loadInventory() {
   }
 }
 
+function addIngredient() {
+  uni.navigateTo({ url: '/pages/add-ingredient/index' })
+}
+
 function openBatch(id: string) {
   uni.navigateTo({ url: `/pages/batch-detail/index?id=${id}` })
 }
@@ -50,6 +53,7 @@ onMounted(loadInventory)
   <view class="page">
     <view class="page-title">食材库存</view>
     <view class="page-subtitle">每一批食材，都有自己的库存记录</view>
+    <button class="button-primary add-button" @tap="addIngredient">＋ 添加食材</button>
 
     <view class="search-box">
       <text class="search-icon">⌕</text>
@@ -98,6 +102,7 @@ onMounted(loadInventory)
 
 <style lang="scss" scoped>
 @import '@/styles/theme.scss';
+.add-button { margin-top:22rpx; }
 .search-box { display:flex; align-items:center; gap:12rpx; margin-top:28rpx; padding:0 22rpx; height:82rpx; border-radius:18rpx; background:#f7faf7; border:1rpx solid #edf2ed; }
 .search-icon { color:#829187; font-size:42rpx; }
 .search-box input { flex:1; font-size:24rpx; }

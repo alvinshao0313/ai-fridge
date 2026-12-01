@@ -1,3 +1,4 @@
+"""Alembic 迁移环境配置：从应用配置读取数据库连接并加载全部模型。"""
 from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import engine_from_config, pool
@@ -14,12 +15,14 @@ target_metadata = Base.metadata
 
 
 def run_migrations_offline():
+    """离线模式：生成 SQL，不直接连接数据库。"""
     context.configure(url=settings.database_url, target_metadata=target_metadata, literal_binds=True, dialect_opts={"paramstyle": "named"})
     with context.begin_transaction():
         context.run_migrations()
 
 
 def run_migrations_online():
+    """在线模式：连接目标数据库并执行迁移。"""
     connectable = engine_from_config(
         {"sqlalchemy.url": settings.database_url},
         prefix="sqlalchemy.",

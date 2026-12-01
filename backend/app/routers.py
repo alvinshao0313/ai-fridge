@@ -1,11 +1,11 @@
 """V0.1 HTTP 路由入口；库存计算统一委托给领域服务。"""
 import uuid
 from fastapi import APIRouter, Depends, Header, HTTPException, Query
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.models import Confidence, EventType, Household, Ingredient, IngredientBatch, InventoryEvent, InventoryLot, StorageLocation
+from app.models import Confidence, EventType, Household, Ingredient, IngredientAlias, IngredientBatch, InventoryEvent, InventoryLot, StorageLocation
 from app.schemas import BatchCreate, HouseholdCreate, IngredientCreate, InventoryChange, LocationCreate
 from app.services.inventory import apply_change
 
@@ -60,9 +60,15 @@ def create_ingredient(payload: IngredientCreate, db: Session = Depends(get_db)):
 @api_router.get("/ingredients")
 def list_ingredients(q: str | None = None, db: Session = Depends(get_db)):
     """按标准名称搜索食材词典。"""
-    stmt = select(Ingredient).order_by(Ingredient.canonical_name)
+    stmt = select(Ingredient).distinct().order_by(Ingredient.canonical_name)
     if q:
-        stmt = stmt.where(Ingredient.canonical_name.ilike(f"%{q}%"))
+        # 同时搜索标准名称和别名，例如输入“番茄”也能找到“西红柿”。
+        stmt = stmt.outerjoin(IngredientAlias, IngredientAlias.ingredient_id == Ingredient.id).where(
+            or_(
+                Ingredient.canonical_name.ilike(f"%{q}%"),
+                IngredientAlias.alias.ilike(f"%{q}%"),
+            )
+        )
     return db.scalars(stmt.limit(100)).all()
 
 

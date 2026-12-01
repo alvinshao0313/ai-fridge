@@ -10,19 +10,22 @@ def apply_change(
     quantity_unit: str | None, source_type: str, confidence: Confidence,
     note: str | None = None, idempotency_key: str | None = None,
 ):
-    if idempotency_key:
-        existing = db.scalar(select(InventoryEvent).where(InventoryEvent.idempotency_key == idempotency_key))
-        if existing:
-            if existing.inventory_lot_id != lot_id:
-                raise HTTPException(409, "Idempotency key was already used for another inventory lot")
-            return existing
-
     lot = db.scalar(select(InventoryLot).where(InventoryLot.id == lot_id).with_for_update())
     if lot is None:
         raise HTTPException(404, "Inventory lot not found")
     batch = db.get(IngredientBatch, lot.batch_id)
     if batch is None:
         raise HTTPException(404, "Ingredient batch not found")
+
+    if idempotency_key:
+        existing = db.scalar(select(InventoryEvent).where(
+            InventoryEvent.household_id == batch.household_id,
+            InventoryEvent.idempotency_key == idempotency_key,
+        ))
+        if existing:
+            if existing.inventory_lot_id != lot_id:
+                raise HTTPException(409, "Idempotency key was already used for another inventory lot")
+            return existing
 
     if weight_delta_g is not None and lot.current_weight_g is None:
         raise HTTPException(409, "This lot does not track weight")

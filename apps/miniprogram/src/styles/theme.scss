@@ -1,0 +1,98 @@
+/* AI Fridge 设计令牌：白色背景、低饱和绿色与轻量手绘感。 */
+$color-primary: #5b9b62;
+$color-primary-dark: #315c3a;
+$color-primary-soft: #eaf4e9;
+$color-warning: #e99a45;
+$color-danger: #d96c61;
+$color-text: #26332a;
+$color-muted: #7a857c;
+$color-border: #e8eee8;
+$color-surface: #f7faf7;
+$radius-card: 22rpx;
+
+page {
+  background: #ffffff;
+  color: $color-text;
+  font-size: 28rpx;
+}
+
+.page {
+  min-height: 100vh;
+  padding: 28rpx 28rpx 150rpx;
+  box-sizing: border-box;
+  background: #ffffff;
+}
+
+.page-title {
+  color: $color-primary-dark;
+  font-size: 40rpx;
+  font-weight: 750;
+  line-height: 1.35;
+}
+
+.page-subtitle {
+  margin-top: 8rpx;
+  color: $color-muted;
+  font-size: 24rpx;
+}
+
+.section {
+  margin-top: 32rpx;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18rpx;
+  color: $color-text;
+  font-size: 30rpx;
+  font-weight: 700;
+}
+
+.card {
+  padding: 24rpx;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-card;
+  background: #ffffff;
+  box-shadow: 0 6rpx 24rpx rgba(45, 78, 50, 0.045);
+}
+
+.muted {
+  color: $color-muted;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 7rpx 16rpx;
+  border-radius: 999rpx;
+  background: $color-primary-soft;
+  color: $color-primary-dark;
+  font-size: 22rpx;
+}
+
+.button-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 88rpx;
+  border: 0;
+  border-radius: 999rpx;
+  background: $color-primary;
+  color: #ffffff;
+  font-size: 29rpx;
+  font-weight: 650;
+}
+
+.button-secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 84rpx;
+  border: 2rpx solid $color-primary;
+  border-radius: 999rpx;
+  background: #ffffff;
+  color: $color-primary-dark;
+  font-size: 27rpx;
+}

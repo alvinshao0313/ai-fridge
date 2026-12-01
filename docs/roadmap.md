@@ -1,19 +1,37 @@
-# Roadmap
+# 开发路线图（Roadmap）
 
-## V0.1
-- [x] FastAPI foundation and inventory API scaffold
-- [x] Household, ingredient, batch and storage models
-- [x] Split inventory lots
-- [x] Append-only inventory events and reversal
-- [x] Idempotency key support
-- [x] Initial API tests
-- [ ] Authentication and household authorization
-- [ ] Receipt OCR and confirmation workflow
-- [ ] Freshness profile API and sourced dataset
-- [ ] WeChat/Alipay mini-program UI
+## V0.1：库存基础版
 
-## V0.2
-Virtual fridge UI, freshness reminders, shopping import adapters.
+- [x] FastAPI 后端基础结构
+- [x] 家庭、食材、批次和储存位置模型
+- [x] 批次拆分为多个库存单元
+- [x] 库存事件和冲正接口
+- [x] 幂等键基础支持
+- [x] 初始 API 测试代码
+- [ ] 完成数据库迁移验证
+- [ ] 用户认证与家庭成员授权
+- [ ] 小票 OCR 和入库确认流程
+- [ ] 有来源的食材储存规则库
+- [ ] 新鲜度规则 API
+- [ ] 微信、支付宝小程序基础界面
+- [ ] 在 CI 中运行并验证测试
 
-## V0.3
-Cooking sessions, actual-consumption interaction and recipe recommendations.
+## V0.2：虚拟冰箱与采购导入
+
+- 虚拟冰箱界面
+- 自定义储存位置
+- 临期提醒
+- 购物平台订单截图适配
+- 小票识别体验优化
+
+## V0.3：烹饪与菜谱
+
+- 烹饪会话
+- 实际食材消耗交互
+- 菜谱推荐
+- 按批次分配消耗
+- 家庭成员协作
+
+## English
+
+V0.1 prioritizes reliable inventory primitives and household authorization. V0.2 adds the virtual fridge and shopping imports. V0.3 adds cooking sessions and recipe recommendations.

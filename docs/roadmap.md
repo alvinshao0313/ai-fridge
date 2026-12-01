@@ -30,6 +30,14 @@
 - [x] 微信、支付宝共享设计规范
 - [x] 详细规范见 [界面设计规范](ui-design.md)
 
+## 云端部署准备
+- [x] 确定 CloudBase PostgreSQL + HTTP 云函数架构
+- [x] 增加 SCF Web 函数启动脚本（9000 端口）
+- [x] 增加 CloudBase 部署和免费额度安全指南
+- [ ] 创建免费环境并验证账号资格
+- [ ] 配置 PostgreSQL 连接和数据库迁移
+- [ ] 部署 HTTP 云函数并验证 HTTPS API
+
 ## V0.2：虚拟冰箱与采购导入
 
 - 虚拟冰箱界面

@@ -1,0 +1,16 @@
+{
+  "name": "AI Fridge",
+  "appid": "__UNI__AIFRIDGE",
+  "description": "开源智能家庭食材库存管理",
+  "versionName": "0.1.0",
+  "versionCode": "10",
+  "transformPx": false,
+  "mp-weixin": {
+    "appid": "",
+    "setting": { "urlCheck": false },
+    "usingComponents": true
+  },
+  "mp-alipay": {
+    "usingComponents": true
+  }
+}

@@ -71,7 +71,7 @@ python scripts/seed_ingredients.py
 
 ## 5. 部署 FastAPI HTTP 云函数
 
-本仓库已提供 `backend/scf_bootstrap`，用于启动 Uvicorn 并监听 CloudBase HTTP 云函数要求的 9000 端口。
+本仓库已提供 `backend/scf_bootstrap`，用于启动 Uvicorn 并监听 CloudBase HTTP 云函数要求的 9000 端口。官方 FastAPI 指南要求依赖随部署包提供，或在控制台启用自动安装；本项目采用依赖随包的方式。
 
 部署包根目录应包含：
 - `scf_bootstrap`
@@ -79,7 +79,13 @@ python scripts/seed_ingredients.py
 - `migrations/`（如部署包需要迁移代码）
 - Python 依赖
 
-建议先在本地 Linux / SCF 兼容环境构建依赖包，再上传为 Python HTTP 云函数。函数启动命令使用仓库中的 `scf_bootstrap`。
+使用仓库脚本构建部署 ZIP：
+
+```bash
+bash backend/deploy/cloudbase/build.sh
+```
+
+生成文件：`backend/.cloudbase-build/ai-fridge-http-function.zip`。建议在 Linux / WSL2 中构建，以保证二进制依赖与云端运行环境兼容。上传 ZIP 时选择 Python 3.11 HTTP 云函数，启动脚本使用包内 `scf_bootstrap`。依赖已放入 `third_party/`，启动脚本会将其加入 `PYTHONPATH`。详细说明见 `backend/deploy/cloudbase/README.md`。
 
 环境变量：
 - `APP_ENV=production`
@@ -140,5 +146,7 @@ V0.1 默认家庭接口仅为单人开发模式，不具备多用户隔离。即
 - CloudBase 产品与环境：https://cloud.tencent.com/document/product/876
 - CloudBase 资源点价格：https://cloud.tencent.com/document/product/876/127357
 - CloudBase PostgreSQL：https://cloud.tencent.com/document/product/876/140681
+- CloudBase HTTP 云函数 Python 快速开始：https://docs.cloudbase.net/cloud-function/quickstart/httpfunc/python
+- CloudBase FastAPI 部署指南：https://docs.cloudbase.net/cloud-function/frameworks-examples/fastapi
 - CloudBase 云函数：https://cloud.tencent.com/document/product/876/46899
 - SCF Web 函数：https://cloud.tencent.com/document/product/583/56124

@@ -36,3 +36,41 @@ export function createStorageLocation(payload: {
 }): Promise<StorageLocation> {
   return request<StorageLocation>({ url: '/storage/locations', method: 'POST', data: payload })
 }
+
+
+/** 记录库存消耗；传入正数，客户端统一转换为负向库存事件。 */
+export function consumeInventoryLot(
+  lotId: string,
+  payload: { weight_g?: number; count?: number; quantity_unit?: string; note?: string },
+): Promise<unknown> {
+  return request({
+    url: `/inventory/lots/${lotId}/events`,
+    method: 'POST',
+    data: {
+      event_type: 'consume',
+      ...(payload.weight_g !== undefined ? { weight_delta_g: -payload.weight_g } : {}),
+      ...(payload.count !== undefined ? { count_delta: -payload.count } : {}),
+      quantity_unit: payload.quantity_unit,
+      source_type: 'manual',
+      confidence: 'user_confirmed',
+      note: payload.note || '用户确认的手动消耗',
+    },
+  })
+}
+
+/** 记录库存校正；传入正负变化量。 */
+export function adjustInventoryLot(
+  lotId: string,
+  payload: { weight_delta_g?: number; count_delta?: number; quantity_unit?: string; note?: string },
+): Promise<unknown> {
+  return request({
+    url: `/inventory/lots/${lotId}/events`,
+    method: 'POST',
+    data: {
+      event_type: 'adjust',
+      ...payload,
+      source_type: 'manual',
+      confidence: 'user_confirmed',
+    },
+  })
+}

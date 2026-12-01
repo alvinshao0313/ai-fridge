@@ -56,7 +56,7 @@ def test_reject_over_consumption():
 def test_idempotency_key():
     _, _, batch = make_batch()
     lot_id = batch["lots"][0]["id"]
-    headers = {"Idempotency-Key": "same-request-key"}
+    headers = {"Idempotency-Key": f"same-request-key-{datetime.now(timezone.utc).timestamp()}"}
     payload = {"event_type": "consume", "weight_delta_g": -100}
     first = client.post(f"/api/v1/inventory/lots/{lot_id}/events", json=payload, headers=headers)
     second = client.post(f"/api/v1/inventory/lots/{lot_id}/events", json=payload, headers=headers)

@@ -50,6 +50,7 @@ uvicorn app.main:app --reload
 - [贡献指南](CONTRIBUTING.md)
 - [微信小程序本地测试指南](docs/wechat-local-testing.md)
 - [腾讯云 CloudBase 零预算部署指南](docs/cloudbase-deployment.md)
+- [CloudBase HTTP 云函数部署包构建](backend/deploy/cloudbase/README.md)
 
 ## 当前状态
 

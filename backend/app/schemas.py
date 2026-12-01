@@ -68,8 +68,8 @@ class InventoryChange(BaseModel):
         """检查计量值、事件类型和增减方向是否匹配。"""
         if self.weight_delta_g is None and self.count_delta is None:
             raise ValueError("数量或重量至少填写一项（At least one stock delta is required）")
-        if self.weight_delta_g == 0 and self.count_delta == 0:
-            raise ValueError("库存变化不能同时为零（Stock change cannot be zero）")
+        if all(value is None or value == 0 for value in (self.weight_delta_g, self.count_delta)):
+            raise ValueError("库存变化不能为零（Stock change cannot be zero）")
         # reverse 只能由专用冲正接口创建，避免客户端伪造审计关系。
         if self.event_type == EventType.reverse:
             raise ValueError("请使用专用冲正接口（Use the event reversal endpoint）")

@@ -2,6 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { getBatches, getIngredients } from '@/services/inventory'
+import { getDefaultHousehold } from '@/services/household'
 import type { Ingredient, IngredientBatch } from '@/types/inventory'
 
 const batchId = ref('')
@@ -16,13 +17,14 @@ onLoad((query) => {
 })
 
 onMounted(async () => {
-  // V0.1 暂时没有登录态，家庭 ID 将由后续认证模块提供。
-  if (!householdId.value || !batchId.value) {
+  if (!batchId.value) {
     errorMessage.value = '需要先完成家庭创建与登录，才能查看具体批次。'
     loading.value = false
     return
   }
   try {
+    const household = await getDefaultHousehold()
+    householdId.value = household.id
     const [batchList, ingredientList] = await Promise.all([
       getBatches(householdId.value),
       getIngredients(),

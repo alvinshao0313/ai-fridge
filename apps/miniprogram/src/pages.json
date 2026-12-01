@@ -1,8 +1,29 @@
 {
   "pages": [
-    { "path": "pages/home/index", "style": { "navigationStyle": "custom" } },
-    { "path": "pages/inventory/index", "style": { "navigationBarTitleText": "食材库存" } },
-    { "path": "pages/batch-detail/index", "style": { "navigationBarTitleText": "批次详情" } }
+    {
+      "path": "pages/home/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/inventory/index",
+      "style": {
+        "navigationBarTitleText": "食材库存"
+      }
+    },
+    {
+      "path": "pages/add-ingredient/index",
+      "style": {
+        "navigationBarTitleText": "添加食材"
+      }
+    },
+    {
+      "path": "pages/batch-detail/index",
+      "style": {
+        "navigationBarTitleText": "批次详情"
+      }
+    }
   ],
   "tabBar": {
     "color": "#7A857C",
@@ -10,8 +31,14 @@
     "backgroundColor": "#FFFFFF",
     "borderStyle": "white",
     "list": [
-      { "pagePath": "pages/home/index", "text": "首页" },
-      { "pagePath": "pages/inventory/index", "text": "库存" }
+      {
+        "pagePath": "pages/home/index",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/inventory/index",
+        "text": "库存"
+      }
     ]
   },
   "globalStyle": {

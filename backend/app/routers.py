@@ -1,3 +1,4 @@
+"""V0.1 HTTP 路由入口；库存计算统一委托给领域服务。"""
 import uuid
 from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from sqlalchemy import select
@@ -9,7 +10,6 @@ from app.schemas import BatchCreate, HouseholdCreate, IngredientCreate, Inventor
 from app.services.inventory import apply_change
 
 api_router = APIRouter()
-"""V0.1 HTTP 路由入口；库存计算统一委托给领域服务。"""
 
 
 @api_router.post("/households", status_code=201)
@@ -33,7 +33,7 @@ def create_ingredient(payload: IngredientCreate, db: Session = Depends(get_db)):
     """新增标准食材词典条目。"""
     existing = db.scalar(select(Ingredient).where(Ingredient.canonical_name == payload.canonical_name))
     if existing:
-        raise HTTPException(409, "Ingredient already exists")
+        raise HTTPException(409, "该标准食材已存在（Ingredient already exists）")
     item = Ingredient(**payload.model_dump())
     db.add(item)
     db.commit()
@@ -58,7 +58,7 @@ def create_location(payload: LocationCreate, db: Session = Depends(get_db)):
     if payload.parent_id:
         parent = db.get(StorageLocation, payload.parent_id)
         if not parent or parent.household_id != payload.household_id:
-            raise HTTPException(400, "Parent location must belong to the same household")
+            raise HTTPException(400, "父级位置必须属于同一家庭（Parent location must belong to the same household）")
     item = StorageLocation(**payload.model_dump())
     db.add(item)
     db.commit()
@@ -82,7 +82,7 @@ def create_batch(payload: BatchCreate, db: Session = Depends(get_db)):
     if payload.storage_location_id:
         location = db.get(StorageLocation, payload.storage_location_id)
         if not location or location.household_id != payload.household_id:
-            raise HTTPException(400, "Storage location must belong to the same household")
+            raise HTTPException(400, "储存位置必须属于同一家庭（Storage location must belong to the same household）")
 
     batch = IngredientBatch(
         household_id=payload.household_id, ingredient_id=payload.ingredient_id,

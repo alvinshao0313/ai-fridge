@@ -1,0 +1,590 @@
+[
+  {
+    "canonical_name": "西红柿",
+    "category": "vegetable",
+    "default_unit": "个",
+    "countable": true,
+    "density_g_per_unit": 150,
+    "aliases": [
+      "番茄"
+    ]
+  },
+  {
+    "canonical_name": "黄瓜",
+    "category": "vegetable",
+    "default_unit": "根",
+    "countable": true,
+    "density_g_per_unit": 200,
+    "aliases": []
+  },
+  {
+    "canonical_name": "胡萝卜",
+    "category": "vegetable",
+    "default_unit": "根",
+    "countable": true,
+    "density_g_per_unit": 100,
+    "aliases": []
+  },
+  {
+    "canonical_name": "土豆",
+    "category": "vegetable",
+    "default_unit": "个",
+    "countable": true,
+    "density_g_per_unit": 180,
+    "aliases": [
+      "马铃薯"
+    ]
+  },
+  {
+    "canonical_name": "洋葱",
+    "category": "vegetable",
+    "default_unit": "个",
+    "countable": true,
+    "density_g_per_unit": 150,
+    "aliases": []
+  },
+  {
+    "canonical_name": "青椒",
+    "category": "vegetable",
+    "default_unit": "个",
+    "countable": true,
+    "density_g_per_unit": 100,
+    "aliases": [
+      "甜椒"
+    ]
+  },
+  {
+    "canonical_name": "茄子",
+    "category": "vegetable",
+    "default_unit": "根",
+    "countable": true,
+    "density_g_per_unit": 250,
+    "aliases": []
+  },
+  {
+    "canonical_name": "西兰花",
+    "category": "vegetable",
+    "default_unit": "颗",
+    "countable": true,
+    "density_g_per_unit": 300,
+    "aliases": []
+  },
+  {
+    "canonical_name": "生菜",
+    "category": "vegetable",
+    "default_unit": "棵",
+    "countable": true,
+    "density_g_per_unit": 250,
+    "aliases": []
+  },
+  {
+    "canonical_name": "菠菜",
+    "category": "vegetable",
+    "default_unit": "把",
+    "countable": true,
+    "density_g_per_unit": 150,
+    "aliases": []
+  },
+  {
+    "canonical_name": "小白菜",
+    "category": "vegetable",
+    "default_unit": "把",
+    "countable": true,
+    "density_g_per_unit": 200,
+    "aliases": []
+  },
+  {
+    "canonical_name": "大白菜",
+    "category": "vegetable",
+    "default_unit": "棵",
+    "countable": true,
+    "density_g_per_unit": 1000,
+    "aliases": []
+  },
+  {
+    "canonical_name": "包菜",
+    "category": "vegetable",
+    "default_unit": "个",
+    "countable": true,
+    "density_g_per_unit": 800,
+    "aliases": [
+      "卷心菜"
+    ]
+  },
+  {
+    "canonical_name": "芹菜",
+    "category": "vegetable",
+    "default_unit": "把",
+    "countable": true,
+    "density_g_per_unit": 250,
+    "aliases": []
+  },
+  {
+    "canonical_name": "香菜",
+    "category": "vegetable",
+    "default_unit": "把",
+    "countable": true,
+    "density_g_per_unit": 50,
+    "aliases": [
+      "芫荽"
+    ]
+  },
+  {
+    "canonical_name": "葱",
+    "category": "vegetable",
+    "default_unit": "根",
+    "countable": true,
+    "density_g_per_unit": 20,
+    "aliases": [
+      "小葱"
+    ]
+  },
+  {
+    "canonical_name": "生姜",
+    "category": "vegetable",
+    "default_unit": "块",
+    "countable": true,
+    "density_g_per_unit": 50,
+    "aliases": [
+      "姜"
+    ]
+  },
+  {
+    "canonical_name": "大蒜",
+    "category": "vegetable",
+    "default_unit": "头",
+    "countable": true,
+    "density_g_per_unit": 40,
+    "aliases": [
+      "蒜"
+    ]
+  },
+  {
+    "canonical_name": "南瓜",
+    "category": "vegetable",
+    "default_unit": "块",
+    "countable": true,
+    "density_g_per_unit": 500,
+    "aliases": []
+  },
+  {
+    "canonical_name": "冬瓜",
+    "category": "vegetable",
+    "default_unit": "块",
+    "countable": true,
+    "density_g_per_unit": 1000,
+    "aliases": []
+  },
+  {
+    "canonical_name": "蘑菇",
+    "category": "vegetable",
+    "default_unit": "盒",
+    "countable": true,
+    "density_g_per_unit": 200,
+    "aliases": [
+      "口蘑"
+    ]
+  },
+  {
+    "canonical_name": "香菇",
+    "category": "vegetable",
+    "default_unit": "朵",
+    "countable": true,
+    "density_g_per_unit": 15,
+    "aliases": []
+  },
+  {
+    "canonical_name": "金针菇",
+    "category": "vegetable",
+    "default_unit": "包",
+    "countable": true,
+    "density_g_per_unit": 200,
+    "aliases": []
+  },
+  {
+    "canonical_name": "玉米",
+    "category": "vegetable",
+    "default_unit": "根",
+    "countable": true,
+    "density_g_per_unit": 250,
+    "aliases": []
+  },
+  {
+    "canonical_name": "鸡蛋",
+    "category": "dairy_egg",
+    "default_unit": "枚",
+    "countable": true,
+    "density_g_per_unit": 55,
+    "aliases": []
+  },
+  {
+    "canonical_name": "鸭蛋",
+    "category": "dairy_egg",
+    "default_unit": "枚",
+    "countable": true,
+    "density_g_per_unit": 70,
+    "aliases": []
+  },
+  {
+    "canonical_name": "牛奶",
+    "category": "dairy_egg",
+    "default_unit": "ml",
+    "countable": false,
+    "density_g_per_unit": null,
+    "aliases": [
+      "纯牛奶"
+    ]
+  },
+  {
+    "canonical_name": "酸奶",
+    "category": "dairy_egg",
+    "default_unit": "杯",
+    "countable": true,
+    "density_g_per_unit": 100,
+    "aliases": []
+  },
+  {
+    "canonical_name": "奶酪",
+    "category": "dairy_egg",
+    "default_unit": "片",
+    "countable": true,
+    "density_g_per_unit": 20,
+    "aliases": []
+  },
+  {
+    "canonical_name": "黄油",
+    "category": "dairy_egg",
+    "default_unit": "g",
+    "countable": false,
+    "density_g_per_unit": null,
+    "aliases": []
+  },
+  {
+    "canonical_name": "鸡胸肉",
+    "category": "meat",
+    "default_unit": "g",
+    "countable": false,
+    "density_g_per_unit": null,
+    "aliases": []
+  },
+  {
+    "canonical_name": "鸡腿",
+    "category": "meat",
+    "default_unit": "只",
+    "countable": true,
+    "density_g_per_unit": 180,
+    "aliases": []
+  },
+  {
+    "canonical_name": "猪肉",
+    "category": "meat",
+    "default_unit": "g",
+    "countable": false,
+    "density_g_per_unit": null,
+    "aliases": []
+  },
+  {
+    "canonical_name": "猪里脊",
+    "category": "meat",
+    "default_unit": "g",
+    "countable": false,
+    "density_g_per_unit": null,
+    "aliases": []
+  },
+  {
+    "canonical_name": "五花肉",
+    "category": "meat",
+    "default_unit": "g",
+    "countable": false,
+    "density_g_per_unit": null,
+    "aliases": [
+      "猪五花"
+    ]
+  },
+  {
+    "canonical_name": "牛肉",
+    "category": "meat",
+    "default_unit": "g",
+    "countable": false,
+    "density_g_per_unit": null,
+    "aliases": []
+  },
+  {
+    "canonical_name": "羊肉",
+    "category": "meat",
+    "default_unit": "g",
+    "countable": false,
+    "density_g_per_unit": null,
+    "aliases": []
+  },
+  {
+    "canonical_name": "培根",
+    "category": "meat",
+    "default_unit": "片",
+    "countable": true,
+    "density_g_per_unit": 20,
+    "aliases": []
+  },
+  {
+    "canonical_name": "香肠",
+    "category": "meat",
+    "default_unit": "根",
+    "countable": true,
+    "density_g_per_unit": 50,
+    "aliases": []
+  },
+  {
+    "canonical_name": "虾仁",
+    "category": "seafood",
+    "default_unit": "g",
+    "countable": false,
+    "density_g_per_unit": null,
+    "aliases": []
+  },
+  {
+    "canonical_name": "鲜虾",
+    "category": "seafood",
+    "default_unit": "只",
+    "countable": true,
+    "density_g_per_unit": 25,
+    "aliases": []
+  },
+  {
+    "canonical_name": "鱼肉",
+    "category": "seafood",
+    "default_unit": "g",
+    "countable": false,
+    "density_g_per_unit": null,
+    "aliases": []
+  },
+  {
+    "canonical_name": "三文鱼",
+    "category": "seafood",
+    "default_unit": "g",
+    "countable": false,
+    "density_g_per_unit": null,
+    "aliases": [
+      "鲑鱼"
+    ]
+  },
+  {
+    "canonical_name": "豆腐",
+    "category": "soy",
+    "default_unit": "盒",
+    "countable": true,
+    "density_g_per_unit": 300,
+    "aliases": []
+  },
+  {
+    "canonical_name": "豆浆",
+    "category": "soy",
+    "default_unit": "ml",
+    "countable": false,
+    "density_g_per_unit": null,
+    "aliases": []
+  },
+  {
+    "canonical_name": "豆芽",
+    "category": "vegetable",
+    "default_unit": "g",
+    "countable": false,
+    "density_g_per_unit": null,
+    "aliases": []
+  },
+  {
+    "canonical_name": "苹果",
+    "category": "fruit",
+    "default_unit": "个",
+    "countable": true,
+    "density_g_per_unit": 180,
+    "aliases": []
+  },
+  {
+    "canonical_name": "香蕉",
+    "category": "fruit",
+    "default_unit": "根",
+    "countable": true,
+    "density_g_per_unit": 120,
+    "aliases": []
+  },
+  {
+    "canonical_name": "橙子",
+    "category": "fruit",
+    "default_unit": "个",
+    "countable": true,
+    "density_g_per_unit": 180,
+    "aliases": []
+  },
+  {
+    "canonical_name": "梨",
+    "category": "fruit",
+    "default_unit": "个",
+    "countable": true,
+    "density_g_per_unit": 200,
+    "aliases": []
+  },
+  {
+    "canonical_name": "葡萄",
+    "category": "fruit",
+    "default_unit": "g",
+    "countable": false,
+    "density_g_per_unit": null,
+    "aliases": []
+  },
+  {
+    "canonical_name": "草莓",
+    "category": "fruit",
+    "default_unit": "g",
+    "countable": false,
+    "density_g_per_unit": null,
+    "aliases": []
+  },
+  {
+    "canonical_name": "树莓",
+    "category": "fruit",
+    "default_unit": "g",
+    "countable": false,
+    "density_g_per_unit": null,
+    "aliases": []
+  },
+  {
+    "canonical_name": "蓝莓",
+    "category": "fruit",
+    "default_unit": "g",
+    "countable": false,
+    "density_g_per_unit": null,
+    "aliases": []
+  },
+  {
+    "canonical_name": "柠檬",
+    "category": "fruit",
+    "default_unit": "个",
+    "countable": true,
+    "density_g_per_unit": 100,
+    "aliases": []
+  },
+  {
+    "canonical_name": "牛油果",
+    "category": "fruit",
+    "default_unit": "个",
+    "countable": true,
+    "density_g_per_unit": 180,
+    "aliases": [
+      "鳄梨"
+    ]
+  },
+  {
+    "canonical_name": "大米",
+    "category": "staple",
+    "default_unit": "g",
+    "countable": false,
+    "density_g_per_unit": null,
+    "aliases": [
+      "米"
+    ]
+  },
+  {
+    "canonical_name": "面条",
+    "category": "staple",
+    "default_unit": "g",
+    "countable": false,
+    "density_g_per_unit": null,
+    "aliases": []
+  },
+  {
+    "canonical_name": "馒头",
+    "category": "staple",
+    "default_unit": "个",
+    "countable": true,
+    "density_g_per_unit": 100,
+    "aliases": []
+  },
+  {
+    "canonical_name": "面包",
+    "category": "staple",
+    "default_unit": "片",
+    "countable": true,
+    "density_g_per_unit": 30,
+    "aliases": []
+  },
+  {
+    "canonical_name": "饺子",
+    "category": "staple",
+    "default_unit": "g",
+    "countable": false,
+    "density_g_per_unit": null,
+    "aliases": [
+      "速冻饺子"
+    ]
+  },
+  {
+    "canonical_name": "食用油",
+    "category": "seasoning",
+    "default_unit": "ml",
+    "countable": false,
+    "density_g_per_unit": null,
+    "aliases": []
+  },
+  {
+    "canonical_name": "生抽",
+    "category": "seasoning",
+    "default_unit": "ml",
+    "countable": false,
+    "density_g_per_unit": null,
+    "aliases": [
+      "酱油"
+    ]
+  },
+  {
+    "canonical_name": "老抽",
+    "category": "seasoning",
+    "default_unit": "ml",
+    "countable": false,
+    "density_g_per_unit": null,
+    "aliases": []
+  },
+  {
+    "canonical_name": "醋",
+    "category": "seasoning",
+    "default_unit": "ml",
+    "countable": false,
+    "density_g_per_unit": null,
+    "aliases": []
+  },
+  {
+    "canonical_name": "料酒",
+    "category": "seasoning",
+    "default_unit": "ml",
+    "countable": false,
+    "density_g_per_unit": null,
+    "aliases": []
+  },
+  {
+    "canonical_name": "白糖",
+    "category": "seasoning",
+    "default_unit": "g",
+    "countable": false,
+    "density_g_per_unit": null,
+    "aliases": [
+      "糖"
+    ]
+  },
+  {
+    "canonical_name": "食盐",
+    "category": "seasoning",
+    "default_unit": "g",
+    "countable": false,
+    "density_g_per_unit": null,
+    "aliases": [
+      "盐"
+    ]
+  },
+  {
+    "canonical_name": "淀粉",
+    "category": "seasoning",
+    "default_unit": "g",
+    "countable": false,
+    "density_g_per_unit": null,
+    "aliases": []
+  }
+]

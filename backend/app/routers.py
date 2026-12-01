@@ -28,6 +28,22 @@ def list_households(db: Session = Depends(get_db)):
     return db.scalars(select(Household).order_by(Household.created_at.desc())).all()
 
 
+@api_router.get("/households/default")
+def get_or_create_default_household(db: Session = Depends(get_db)):
+    """获取或创建单人开发用默认家庭。
+
+    该接口仅用于 V0.1 本地单人体验，不能作为正式多用户认证方案。
+    正式上线前必须替换为登录态与家庭成员授权。
+    """
+    household = db.scalar(select(Household).order_by(Household.created_at.asc()))
+    if household is None:
+        household = Household(name="我的厨房")
+        db.add(household)
+        db.commit()
+        db.refresh(household)
+    return {"id": household.id, "name": household.name, "created_at": household.created_at}
+
+
 @api_router.post("/ingredients", status_code=201)
 def create_ingredient(payload: IngredientCreate, db: Session = Depends(get_db)):
     """新增标准食材词典条目。"""

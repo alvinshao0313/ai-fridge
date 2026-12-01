@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, onShow, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import { onShow } from '@dcloudio/uni-app'
 import { getBatches, getIngredients } from '@/services/inventory'
 import { getDefaultHousehold } from '@/services/household'
 import type { Ingredient, IngredientBatch } from '@/types/inventory'

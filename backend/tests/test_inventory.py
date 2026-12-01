@@ -1,3 +1,4 @@
+"""库存 API 回归测试：重点验证批次隔离、计量维度和事件可追溯性。"""
 from datetime import datetime, timezone
 from fastapi.testclient import TestClient
 from app.core.database import Base, engine
@@ -8,6 +9,7 @@ client = TestClient(app)
 
 
 def make_batch():
+    """创建独立测试家庭、食材及一批初始库存。"""
     household = client.post("/api/v1/households", json={"name": "Test home"}).json()
     ingredient = client.post("/api/v1/ingredients", json={
         "canonical_name": f"tomato-{datetime.now(timezone.utc).timestamp()}",
@@ -62,3 +64,42 @@ def test_idempotency_key():
     second = client.post(f"/api/v1/inventory/lots/{lot_id}/events", json=payload, headers=headers)
     assert first.status_code == second.status_code == 201
     assert first.json()["id"] == second.json()["id"]
+
+
+def test_count_and_weight_are_updated_independently():
+    """重量与数量分别扣减，不依赖平均单件重量自动换算。"""
+    _, _, batch = make_batch()
+    lot_id = batch["lots"][0]["id"]
+    response = client.post(f"/api/v1/inventory/lots/{lot_id}/events", json={
+        "event_type": "consume", "weight_delta_g": -120,
+    })
+    assert response.status_code == 201
+    inventory = client.get(
+        f"/api/v1/inventory/batches?household_id={batch['household_id']}"
+    ).json()
+    lot = inventory[0]["lots"][0]
+    assert float(lot["current_weight_g"]) == 380
+    assert float(lot["current_count"]) == 5
+
+
+def test_zero_delta_is_rejected():
+    """至少一个计量维度必须发生非零变化。"""
+    _, _, batch = make_batch()
+    lot_id = batch["lots"][0]["id"]
+    response = client.post(f"/api/v1/inventory/lots/{lot_id}/events", json={
+        "event_type": "adjust", "weight_delta_g": 0,
+    })
+    assert response.status_code == 422
+
+
+def test_event_cannot_be_reversed_twice():
+    """同一条库存事件只能冲正一次。"""
+    _, _, batch = make_batch()
+    lot_id = batch["lots"][0]["id"]
+    event = client.post(f"/api/v1/inventory/lots/{lot_id}/events", json={
+        "event_type": "consume", "weight_delta_g": -50,
+    }).json()
+    first = client.post(f"/api/v1/inventory/events/{event['id']}/reverse")
+    second = client.post(f"/api/v1/inventory/events/{event['id']}/reverse")
+    assert first.status_code == 201
+    assert second.status_code == 409

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, onShow, ref } from 'vue'
 import { getBatches, getIngredients } from '@/services/inventory'
 import { getDefaultHousehold } from '@/services/household'
 import type { Ingredient, IngredientBatch } from '@/types/inventory'
@@ -47,6 +47,10 @@ function openBatch(id: string) {
 }
 
 onMounted(loadInventory)
+onShow(() => {
+  // 从添加食材页返回时重新读取库存，确保新批次立即显示。
+  if (householdId.value) loadInventory()
+})
 </script>
 
 <template>

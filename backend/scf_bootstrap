@@ -1,5 +1,6 @@
 #!/bin/bash
-# CloudBase / SCF Web 函数启动脚本：HTTP Web 函数固定监听 9000 端口。
+# CloudBase HTTP 云函数启动入口：依赖已随部署包放在 third_party。
 set -e
 cd /var/user
-exec uvicorn app.main:app --host 0.0.0.0 --port 9000 --workers 1
+export PYTHONPATH="/var/user/third_party:/var/user:${PYTHONPATH}"
+exec /var/lang/python3/bin/python3 -m uvicorn app.main:app --host 0.0.0.0 --port 9000 --workers 1

@@ -39,6 +39,10 @@ onMounted(async () => {
   }
 })
 
+function openConsume(lotId: string, unit?: string) {
+  uni.navigateTo({ url: '/pages/consume/index?lotId=' + lotId + '&unit=' + encodeURIComponent(unit || '份') })
+}
+
 function formatDate(value: string) {
   return new Date(value).toLocaleDateString()
 }
@@ -80,6 +84,7 @@ function formatDate(value: string) {
           <view class="info-row"><text class="muted">剩余重量</text><text>{{ lot.current_weight_g ?? '未记录' }} {{ lot.current_weight_g != null ? 'g' : '' }}</text></view>
           <view class="info-row"><text class="muted">剩余数量</text><text>{{ lot.current_count ?? '未记录' }} {{ lot.current_count != null ? (lot.quantity_unit || '份') : '' }}</text></view>
           <view class="info-row"><text class="muted">数据版本</text><text>v{{ lot.version }}</text></view>
+          <button class="button-primary consume-button" @tap="openConsume(lot.id, lot.quantity_unit)">记录本次消耗</button>
         </view>
       </view>
     </template>
@@ -97,4 +102,5 @@ function formatDate(value: string) {
 .info-row:last-child { border-bottom:0; }
 .lot-card { margin-top:14rpx; }
 .lot-title { margin-bottom:8rpx; color:#315c3a; font-size:27rpx; font-weight:700; }
+.consume-button { margin-top:14rpx; min-height:72rpx; font-size:24rpx; }
 </style>

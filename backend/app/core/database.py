@@ -1,10 +1,12 @@
+"""数据库连接与 Session 管理。"""
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
+
 from app.core.config import settings
 
 
 class Base(DeclarativeBase):
-    pass
+    """所有 SQLAlchemy 数据模型的声明式基类。"""
 
 
 connect_args = {"check_same_thread": False} if settings.database_url.startswith("sqlite") else {}
@@ -13,6 +15,7 @@ SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False, expi
 
 
 def get_db():
+    """为每个请求创建独立 Session，并在请求结束后关闭。"""
     db = SessionLocal()
     try:
         yield db

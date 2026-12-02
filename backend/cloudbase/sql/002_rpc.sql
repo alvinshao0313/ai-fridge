@@ -184,7 +184,9 @@ BEGIN
         p_idempotency_key,p_payload->>'note') RETURNING * INTO v_e;
     v_result=to_jsonb(v_e);
   ELSIF p_action='reverse_event' THEN
-    SELECT * INTO v_original FROM public.inventory_events WHERE id=(p_payload->>'event_id')::uuid FOR UPDATE;
+    -- 事件表不可修改，不申请 UPDATE 权限；事务锁串行化同一事件的冲正。
+    PERFORM pg_advisory_xact_lock(hashtextextended('ai-fridge:reverse:' || (p_payload->>'event_id'),0));
+    SELECT * INTO v_original FROM public.inventory_events WHERE id=(p_payload->>'event_id')::uuid;
     IF NOT FOUND THEN RAISE EXCEPTION USING ERRCODE='PT404', MESSAGE='NOT_FOUND'; END IF;
     IF v_original.event_type NOT IN ('consume','discard','adjust') THEN RAISE EXCEPTION USING ERRCODE='PT409', MESSAGE='REVERSAL_NOT_ALLOWED'; END IF;
     IF EXISTS(SELECT 1 FROM public.inventory_events WHERE reversed_event_id=v_original.id) THEN

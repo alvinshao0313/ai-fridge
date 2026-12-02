@@ -1,13 +1,8 @@
-"""API 请求数据模型（Pydantic Schemas）。
-
-字段名保持英文以兼容客户端；校验提示优先中文，并附英文关键词便于排查。
-"""
+"""API 请求模型。字段名为英文，业务校验说明以中文为主。"""
 import uuid
 from datetime import datetime
-
 from pydantic import BaseModel, Field, model_validator
-
-from app.models import Confidence, EventType, StorageType
+from app.enums import Confidence, EventType, StorageType
 
 
 class HouseholdCreate(BaseModel):
@@ -47,14 +42,13 @@ class BatchCreate(BaseModel):
 
     @model_validator(mode="after")
     def require_measurement(self):
-        """禁止创建没有任何初始计量信息的库存批次。"""
         if self.initial_weight_g is None and self.initial_count is None:
             raise ValueError("数量和重量至少填写一项（At least one initial measurement is required）")
         return self
 
 
 class InventoryChange(BaseModel):
-    """库存变更请求。正数表示增加，负数表示减少。"""
+    """库存变更请求。正数增加，负数减少。"""
     weight_delta_g: float | None = None
     count_delta: float | None = None
     quantity_unit: str | None = None
@@ -65,12 +59,10 @@ class InventoryChange(BaseModel):
 
     @model_validator(mode="after")
     def validate_change(self):
-        """检查计量值、事件类型和增减方向是否匹配。"""
         if self.weight_delta_g is None and self.count_delta is None:
             raise ValueError("数量或重量至少填写一项（At least one stock delta is required）")
         if all(value is None or value == 0 for value in (self.weight_delta_g, self.count_delta)):
             raise ValueError("库存变化不能为零（Stock change cannot be zero）")
-        # reverse 只能由专用冲正接口创建，避免客户端伪造审计关系。
         if self.event_type == EventType.reverse:
             raise ValueError("请使用专用冲正接口（Use the event reversal endpoint）")
         if self.event_type in {EventType.consume, EventType.discard, EventType.move_out}:

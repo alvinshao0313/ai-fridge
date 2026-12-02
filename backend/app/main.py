@@ -18,6 +18,9 @@ app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origin_list,
 app.add_exception_handler(SQLAlchemyError, database_exception_handler)
 app.add_exception_handler(CloudBaseError, cloudbase_exception_handler)
 app.include_router(api_router, prefix=settings.api_v1_prefix)
+if settings.database_backend == "cloudbase_http":
+    from app.recipes.routes import router as recipe_router
+    app.include_router(recipe_router, prefix=settings.api_v1_prefix)
 
 
 @app.get("/health")

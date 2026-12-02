@@ -1,6 +1,8 @@
 #!/bin/bash
-# CloudBase HTTP 云函数启动入口：依赖已随部署包放在 third_party。
-set -e
-cd /var/user
-export PYTHONPATH="/var/user/third_party:/var/user:${PYTHONPATH}"
-exec /var/lang/python3/bin/python3 -m uvicorn app.main:app --host 0.0.0.0 --port 9000 --workers 1
+# CloudBase Python 3.10 HTTP 函数；CI 可显式覆盖目录和解释器做冒烟测试。
+set -euo pipefail
+APP_ROOT="${APP_ROOT:-/var/user}"
+PYTHON_BIN="${PYTHON_BIN:-/var/lang/python310/bin/python3.10}"
+cd "$APP_ROOT"
+export PYTHONPATH="$APP_ROOT/third_party:$APP_ROOT${PYTHONPATH:+:$PYTHONPATH}"
+exec "$PYTHON_BIN" -m uvicorn app.main:app --host 0.0.0.0 --port 9000 --workers 1

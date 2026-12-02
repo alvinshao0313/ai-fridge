@@ -1,49 +1,64 @@
 name: 构建 CloudBase HTTP 云函数部署包
-
 on:
   workflow_dispatch:
   push:
     paths:
-      - "backend/**"
-      - ".github/workflows/build-cloudbase-function.yml"
-
+      - 'backend/**'
+      - 'data/ingredients/**'
+      - '.github/workflows/build-cloudbase-function.yml'
+permissions:
+  contents: read
+concurrency:
+  group: cloudbase-package-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   package:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
+    env:
+      APP_ENV: test
+      DATABASE_URL: sqlite://
+    defaults:
+      run:
+        working-directory: backend
     steps:
       - name: 检出仓库
         uses: actions/checkout@v4
-
-      - name: 配置 Python 3.10
+      - name: 配置目标 Python 3.10
         uses: actions/setup-python@v5
         with:
-          python-version: "3.10"
-
-      - name: 安装云函数依赖
-        working-directory: backend
+          python-version: '3.10'
+      - name: 安装测试依赖
+        run: python -m pip install -r requirements-cloudbase.txt
+      - name: 测试不通过则禁止打包
+        run: python -m pytest -q
+      - name: 安装 Linux Python 3.10 兼容依赖
         run: |
-          python -m pip install --upgrade pip
-          python -m pip install -r requirements-cloudbase.txt --target .cloudbase-package/third_party
-
-      - name: 组装部署包
-        working-directory: backend
+          mkdir -p .cloudbase-package/third_party
+          python -m pip install -r requirements-cloudbase.txt \
+            --target .cloudbase-package/third_party --no-compile \
+            --platform manylinux2014_x86_64 --python-version 3.10 \
+            --implementation cp --abi cp310 --only-binary=:all:
+      - name: 组装代码、迁移和词典
         run: |
-          mkdir -p .cloudbase-package
-          cp -R app .cloudbase-package/app
-          cp -R migrations .cloudbase-package/migrations
-          cp alembic.ini .cloudbase-package/alembic.ini
-          cp scf_bootstrap .cloudbase-package/scf_bootstrap
+          cp -R app migrations scripts .cloudbase-package/
+          cp alembic.ini scf_bootstrap .cloudbase-package/
+          mkdir -p .cloudbase-package/data
+          cp -R ../data/ingredients .cloudbase-package/data/
           chmod +x .cloudbase-package/scf_bootstrap
-          cp -R scripts .cloudbase-package/scripts
+          python -c 'import json,os,sys,pathlib; pathlib.Path(".cloudbase-package/BUILD_INFO.json").write_text(json.dumps({"commit":os.environ["GITHUB_SHA"],"python":sys.version,"cloud_verified":False},ensure_ascii=False,indent=2))'
+          python -m pip list --path .cloudbase-package/third_party --format=json > .cloudbase-package/DEPENDENCIES.json
           cd .cloudbase-package
-          zip -qr ../ai-fridge-cloudbase-http.zip .
-          cd ..
-          unzip -l ai-fridge-cloudbase-http.zip | head -80
-
-      - name: 上传部署 ZIP
+          zip -qr ../ai-fridge-cloudbase-http.zip . -x '*/__pycache__/*' '*.pyc'
+      - name: 检查真实 ZIP 并启动 HTTP 冒烟测试
+        run: python deploy/cloudbase/verify_package.py ai-fridge-cloudbase-http.zip
+      - name: 记录校验和
+        run: sha256sum ai-fridge-cloudbase-http.zip > ai-fridge-cloudbase-http.zip.sha256
+      - name: 仅上传通过测试的部署包
         uses: actions/upload-artifact@v4
         with:
-          name: ai-fridge-cloudbase-http
-          path: backend/ai-fridge-cloudbase-http.zip
+          name: ai-fridge-cloudbase-http-${{ github.sha }}
+          path: |
+            backend/ai-fridge-cloudbase-http.zip
+            backend/ai-fridge-cloudbase-http.zip.sha256
           if-no-files-found: error
           retention-days: 7

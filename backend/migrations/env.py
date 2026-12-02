@@ -8,7 +8,8 @@ from app.core.database import Base
 from app import models  # noqa: F401
 
 config = context.config
-config.set_main_option("sqlalchemy.url", settings.database_url)
+database_url = settings.resolved_database_url
+# 不将带 % 转义字符的密码交给 ConfigParser 二次插值。
 if config.config_file_name:
     fileConfig(config.config_file_name)
 target_metadata = Base.metadata
@@ -16,7 +17,7 @@ target_metadata = Base.metadata
 
 def run_migrations_offline():
     """离线模式：生成 SQL，不直接连接数据库。"""
-    context.configure(url=settings.database_url, target_metadata=target_metadata, literal_binds=True, dialect_opts={"paramstyle": "named"})
+    context.configure(url=database_url, target_metadata=target_metadata, literal_binds=True, dialect_opts={"paramstyle": "named"})
     with context.begin_transaction():
         context.run_migrations()
 
@@ -24,7 +25,7 @@ def run_migrations_offline():
 def run_migrations_online():
     """在线模式：连接目标数据库并执行迁移。"""
     connectable = engine_from_config(
-        {"sqlalchemy.url": settings.database_url},
+        {"sqlalchemy.url": database_url},
         prefix="sqlalchemy.",
         poolclass=pool.NullPool,
     )

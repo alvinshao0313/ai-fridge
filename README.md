@@ -45,6 +45,7 @@ uvicorn app.main:app --reload
 
 ## 文档导航
 
+- [产品需求与实现设计（含前后端与 AI 分工）](docs/product-requirements.md)
 - [Codex 项目交接说明](docs/codex-handoff.md)
 - [AI Agent 协作规范](AGENTS.md)
 

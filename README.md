@@ -45,6 +45,9 @@ uvicorn app.main:app --reload
 
 ## 文档导航
 
+- [Codex 项目交接说明](docs/codex-handoff.md)
+- [AI Agent 协作规范](AGENTS.md)
+
 - [系统架构](docs/architecture.md)
 - [开发路线图](docs/roadmap.md)
 - [贡献指南](CONTRIBUTING.md)

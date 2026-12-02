@@ -38,25 +38,28 @@ jobs:
         run: npm run build:alipay
       - name: H5 界面编译
         run: npm run build:h5
-      - name: 安装浏览器（仅 CI，无云端访问）
-        run: npx playwright install --with-deps chromium
+      - name: 安装浏览器与中文显示字体（仅 CI）
+        run: |
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk
       - name: 点击式库存闭环与页面截图
         run: npm run test:e2e
       - name: 组装开发者工具导入包
         run: |
+          node scripts/build-assets.mjs
           mkdir -p ../../frontend-artifacts
           (cd dist/build/mp-weixin && zip -qr ../../../../../frontend-artifacts/ai-fridge-weixin-private-test.zip .)
           (cd dist/build/mp-alipay && zip -qr ../../../../../frontend-artifacts/ai-fridge-alipay-private-test.zip .)
           (cd dist/build/h5 && zip -qr ../../../../../frontend-artifacts/ai-fridge-h5-preview.zip .)
           cp package-lock.json ../../frontend-artifacts/
           cp ../../docs/frontend-private-testing.md ../../frontend-artifacts/README.zh-CN.md
-          cp -R test-results ../../frontend-artifacts/screenshots
-      - name: 保存源码快照供审查（不含密钥或 node_modules）
+      - name: 保存源码与界面检查证据
         if: always()
         run: |
           mkdir -p ../../frontend-artifacts
           git -C ../.. archive --format=zip HEAD -o frontend-artifacts/source-review.zip apps/miniprogram data/ingredients docs/frontend-private-testing.md
           if [ -f package-lock.json ]; then cp package-lock.json ../../frontend-artifacts/; fi
+          if [ -d test-results ]; then cp -R test-results ../../frontend-artifacts/screenshots; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:

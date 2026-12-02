@@ -1,0 +1,2 @@
+import {defineConfig,devices} from '@playwright/test'
+export default defineConfig({testDir:'./e2e',fullyParallel:false,workers:1,retries:0,reporter:'list',use:{...devices['iPhone 13'],defaultBrowserType:'chromium',baseURL:'http://127.0.0.1:5173',screenshot:'only-on-failure',trace:'retain-on-failure'},webServer:{command:'npx vite preview --host 127.0.0.1 --port 5173 --strictPort --outDir dist/build/h5',url:'http://127.0.0.1:5173',reuseExistingServer:!process.env.CI,timeout:30000}})

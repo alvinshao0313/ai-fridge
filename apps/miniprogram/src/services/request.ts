@@ -1,25 +1,35 @@
 import { appConfig } from '@/config'
- 
-/** 统一网络请求入口，后续微信和支付宝差异在此适配。 */
-export function request<T>(options: {
-  url: string
-  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'
-  data?: Record<string, unknown>
-}): Promise<T> {
+import { session, token } from './session'
+export class ApiError extends Error {
+  constructor(message: string, public code = 'NETWORK_ERROR', public status = 0, public uncertain = false) { super(message) }
+}
+export interface RequestOptions { url: string; method?: 'GET' | 'POST'; data?: Record<string, unknown>; key?: string; root?: boolean }
+const errorText: Record<string, string> = {
+  TEST_ACCESS_DENIED: '测试口令不正确，请重新连接', TEST_ACCESS_NOT_CONFIGURED: '服务端未配置测试口令',
+  CLOUDBASE_AUTH_FAILED: '服务端 CloudBase 凭证无效，请在云端检查，不要把 API Key 填入本页面',
+  DB_SCHEMA_NOT_INITIALIZED: '数据库未就绪，请核对已部署版本', INSUFFICIENT_STOCK: '库存不足，请刷新后核对用量',
+  IDEMPOTENCY_CONFLICT: '防重复标识冲突，请核对这笔操作，不要反复提交',
+  UNTRACKED_MEASUREMENT: '本批次没有记录该计量项', ALREADY_REVERSED: '这条记录已经撤销，请刷新',
+  UNIT_MISMATCH: '计数单位与库存不同', CLOUDBASE_RATE_LIMITED: '请求被限流，请停止重试并检查额度',
+}
+/** 统一处理 HTTP 错误；写入的网络/5xx 结果一律标为未知，不自动重试。 */
+export function request<T>(options: RequestOptions): Promise<T> {
+  if (session.mode !== 'cloud' || !token()) return Promise.reject(new ApiError('请先连接私有测试环境', 'NOT_CONNECTED'))
+  const endpoint = session.endpoint
+  const path = options.root ? options.url : '/api/v1' + options.url
+  const method = options.method || 'GET'
   return new Promise((resolve, reject) => {
     uni.request({
-      url: appConfig.apiBaseUrl + options.url,
-      method: options.method || 'GET',
-      data: options.data,
-      timeout: appConfig.requestTimeout,
-      success: (response) => {
-        if (response.statusCode >= 200 && response.statusCode < 300) {
-          resolve(response.data as T)
-          return
-        }
-        reject(new Error(`请求失败（HTTP ${response.statusCode}）`))
+      url: endpoint + path, method, data: options.data, timeout: appConfig.requestTimeout,
+      header: { 'Content-Type': 'application/json', 'X-AI-Fridge-Test-Token': token(), ...(options.key ? { 'Idempotency-Key': options.key } : {}) },
+      success(response) {
+        if (response.statusCode >= 200 && response.statusCode < 300) { resolve(response.data as T); return }
+        const result = response.data as { error?: { code?: string }; detail?: unknown }
+        const code = result?.error?.code || `HTTP_${response.statusCode}`
+        const message = errorText[code] || (response.statusCode === 422 ? '输入格式不符合接口要求，请检查必填项和小数位' : `请求未完成（${code}），请核对连接状态`)
+        reject(new ApiError(message, code, response.statusCode, method === 'POST' && response.statusCode >= 500))
       },
-      fail: (error) => reject(new Error(error.errMsg || '网络连接失败')),
+      fail() { reject(new ApiError('网络未返回结果，请核对地址、合法域名和网络；写入可能已生效', 'NETWORK_ERROR', 0, method === 'POST')) },
     })
   })
 }

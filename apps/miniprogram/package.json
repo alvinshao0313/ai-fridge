@@ -1,28 +1,6 @@
 {
-  "name": "ai-fridge-miniprogram",
-  "version": "0.1.0",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "dev:weixin": "uni -p mp-weixin",
-    "build:weixin": "uni build -p mp-weixin",
-    "dev:alipay": "uni -p mp-alipay",
-    "build:alipay": "uni build -p mp-alipay",
-    "typecheck": "vue-tsc --noEmit"
-  },
-  "dependencies": {
-    "@dcloudio/uni-app": "latest",
-    "@dcloudio/uni-components": "latest",
-    "@dcloudio/uni-mp-alipay": "latest",
-    "@dcloudio/uni-mp-weixin": "latest",
-    "vue": "^3.4.21"
-  },
-  "devDependencies": {
-    "@dcloudio/types": "latest",
-    "@dcloudio/vite-plugin-uni": "latest",
-    "typescript": "^5.4.5",
-    "vite": "^5.2.8",
-    "vue-tsc": "^2.0.6",
-    "@vue/tsconfig": "^0.7.0"
-  }
+ "name":"ai-fridge-miniprogram","version":"0.1.1","private":true,"type":"module",
+ "scripts":{"dev:h5":"uni --host 127.0.0.1","build:h5":"uni build","dev:weixin":"uni -p mp-weixin","build:weixin":"uni build -p mp-weixin","dev:alipay":"uni -p mp-alipay","build:alipay":"uni build -p mp-alipay","typecheck":"vue-tsc --noEmit","test":"vitest run --config vitest.config.ts","test:e2e":"playwright test"},
+ "dependencies":{"@dcloudio/uni-app":"3.0.0-5030420261029002","@dcloudio/uni-components":"3.0.0-5030420261029002","@dcloudio/uni-h5":"3.0.0-5030420261029002","@dcloudio/uni-mp-alipay":"3.0.0-5030420261029002","@dcloudio/uni-mp-weixin":"3.0.0-5030420261029002","vue":"3.4.21","vue-i18n":"9.14.5"},
+ "devDependencies":{"@dcloudio/types":"3.4.8","@dcloudio/uni-cli-shared":"3.0.0-5030420261029002","@dcloudio/vite-plugin-uni":"3.0.0-5030420261029002","@vue/runtime-core":"3.4.21","typescript":"5.8.3","vite":"5.4.21","vue-tsc":"2.2.10","sass":"1.89.2","vitest":"3.2.4","@playwright/test":"1.56.1","@types/node":"22.15.30"}
 }

@@ -1,12 +1,6 @@
 <script setup lang="ts">
-// 应用根组件。全局生命周期和平台初始化逻辑放在这里。
+// 根组件只加载共享视觉样式；不自动连接云端或执行数据库初始化。
 </script>
-
-<style>
-page {
-  min-height: 100%;
-  background: #ffffff;
-  color: #26332a;
-  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
-}
+<style lang="scss">
+@import '@/styles/theme.scss';
 </style>

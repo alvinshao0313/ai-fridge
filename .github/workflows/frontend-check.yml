@@ -1,0 +1,66 @@
+name: 小程序双端构建与界面测试
+on:
+  workflow_dispatch:
+  push:
+    paths: ['apps/miniprogram/**', 'data/ingredients/**', '.github/workflows/frontend-check.yml']
+  pull_request:
+    paths: ['apps/miniprogram/**', 'data/ingredients/**', '.github/workflows/frontend-check.yml']
+permissions:
+  contents: read
+concurrency:
+  group: frontend-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  frontend:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/miniprogram
+    env:
+      VITE_PRIVATE_TEST_MODE: 'true'
+      VITE_BUILD_COMMIT: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 安装依赖并记录解析版本
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+      - name: TypeScript 与 Vue 类型检查
+        run: npm run typecheck
+      - name: 计量、幂等、隔离与错误处理测试
+        run: npm test
+      - name: 微信小程序编译
+        run: npm run build:weixin
+      - name: 支付宝小程序编译
+        run: npm run build:alipay
+      - name: H5 界面编译
+        run: npm run build:h5
+      - name: 安装浏览器（仅 CI，无云端访问）
+        run: npx playwright install --with-deps chromium
+      - name: 点击式库存闭环与页面截图
+        run: npm run test:e2e
+      - name: 组装开发者工具导入包
+        run: |
+          mkdir -p ../../frontend-artifacts
+          (cd dist/build/mp-weixin && zip -qr ../../../../../frontend-artifacts/ai-fridge-weixin-private-test.zip .)
+          (cd dist/build/mp-alipay && zip -qr ../../../../../frontend-artifacts/ai-fridge-alipay-private-test.zip .)
+          (cd dist/build/h5 && zip -qr ../../../../../frontend-artifacts/ai-fridge-h5-preview.zip .)
+          cp package-lock.json ../../frontend-artifacts/
+          cp ../../docs/frontend-private-testing.md ../../frontend-artifacts/README.zh-CN.md
+          cp -R test-results ../../frontend-artifacts/screenshots
+      - name: 保存源码快照供审查（不含密钥或 node_modules）
+        if: always()
+        run: |
+          mkdir -p ../../frontend-artifacts
+          git -C ../.. archive --format=zip HEAD -o frontend-artifacts/source-review.zip apps/miniprogram data/ingredients docs/frontend-private-testing.md
+          if [ -f package-lock.json ]; then cp package-lock.json ../../frontend-artifacts/; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ai-fridge-frontend-${{ github.sha }}
+          path: frontend-artifacts/
+          retention-days: 7
+          if-no-files-found: error

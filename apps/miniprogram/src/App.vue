@@ -3,4 +3,6 @@
 </script>
 <style lang="scss">
 @import '@/styles/theme.scss';
+/* H5 不存在原生 page 元素，补齐相同字体；字体由设备提供，不随包分发。 */
+body,uni-page-body,uni-page-head{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif;}
 </style>

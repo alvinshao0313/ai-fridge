@@ -1,5 +1,6 @@
 // 生成可导入包的元信息；不包含环境变量内容或任何测试口令。
 import fs from 'node:fs'
+import './dependency-audit.mjs'
 for (const platform of ['mp-weixin','mp-alipay','h5']) {
  const dir=`dist/build/${platform}`
  if(!fs.existsSync(dir)) throw new Error(`缺少构建输出：${platform}`)

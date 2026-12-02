@@ -41,7 +41,7 @@ async function send<T>(item: PendingWrite): Promise<T> {
     journal.finish(item.key)
     return result
   } catch (error) {
-    // 网络异常、5xx、存储异常保留意图；明确的业务拒绝不产生第二笔操作。
+    // 网络异常、5xx、幂等冲突保留意图；明确的业务拒绝不产生第二笔操作。
     if (error instanceof ApiError && !error.uncertain && error.status >= 400 && error.status < 500) journal.finish(item.key)
     if (session.mode === 'demo' && !(error instanceof ApiError)) journal.finish(item.key)
     throw error
@@ -53,11 +53,15 @@ export function mutate<T>(url: string, data: Record<string, unknown>, label: str
 }
 export function retryPending(): Promise<unknown> { return send(journal.retry(target())) }
 export async function loadKitchen() {
+  const revision = session.revision
+  const ensureScope = () => { if (session.revision !== revision) throw new Error('环境已切换，请重新读取当前厨房') }
   const home = await read<Household>('/households/default')
+  ensureScope()
   const [ingredients, batches, locations] = await Promise.all([
     read<Ingredient[]>('/ingredients'), read<IngredientBatch[]>('/inventory/batches', { household_id: home.id }),
     read<StorageLocation[]>('/storage/locations', { household_id: home.id }),
   ])
+  ensureScope()
   return { home, ingredients, batches, locations }
 }
 export function events(homeId: string): Promise<InventoryEvent[]> { return read('/inventory/events', { household_id: homeId, limit: 500 }) }

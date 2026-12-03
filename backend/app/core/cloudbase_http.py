@@ -19,6 +19,14 @@ class CloudBaseError(Exception):
 
 
 BUSINESS_ERRORS = {
+    "IDEMPOTENCY_REQUIRED": (422, "请提供 Idempotency-Key，重试复用同一个值。"),
+    "DUPLICATE_LOT": (422, "同一库存单元不能重复提交，请合并实际用量。"),
+    "STALE_INVENTORY": (409, "库存已变化，请刷新并重新确认实际用量。"),
+    "STALE_FRESHNESS": (409, "新鲜度记录已变化，请刷新后重新确认。"),
+    "LOT_NOT_USABLE": (409, "食材已标记不宜使用或超过参考日期，请先检查。"),
+    "FRESHNESS_REVIEW_REQUIRED": (409, "储存位置已经变化，请复核该批次的新鲜度记录。"),
+    "COOKING_SESSION_REQUIRED": (409, "该事件属于整餐记录，请使用整餐撤销，不能拆开冲正。"),
+    "SNAPSHOT_TOO_LARGE": (422, "库存规模超过当前测试版上限，请分批整理。"),
     "INVALID_INPUT": (422, "输入不符合要求，请核对数量、单位和必填项。"),
     "NOT_FOUND": (404, "未找到指定家庭、食材、批次或库存记录。"),
     "LOCATION_MISMATCH": (409, "储存位置不属于当前家庭。"),
@@ -64,9 +72,17 @@ class CloudBaseClient:
         self.client.close()
 
     def rpc(self, action: str, payload: dict | None = None, key: str | None = None):
+        """兼容原有 v1 路由。"""
+        return self._rpc("ai_fridge_v1", action, payload, key)
+
+    def rpc_v2(self, action: str, payload: dict | None = None, key: str | None = None):
+        """v2 仅用于新鲜度、统一快照与原子烹饪，不接受客户端自选函数路径。"""
+        return self._rpc("ai_fridge_v2", action, payload, key)
+
+    def _rpc(self, function: str, action: str, payload: dict | None, key: str | None):
         """单次 RPC 对应单次事务；网络错误后不自动重试写入。"""
         try:
-            response = self.client.post("rpc/ai_fridge_v1", json={
+            response = self.client.post("rpc/" + function, json={
                 "p_action": action, "p_payload": payload or {}, "p_idempotency_key": key,
             })
         except httpx.TimeoutException:
@@ -89,7 +105,7 @@ class CloudBaseClient:
             if response.status_code == 403 or code == "42501":
                 raise CloudBaseError("CLOUDBASE_PERMISSION_DENIED", "API Key 或数据库 RPC 缺少权限；不要关闭 RLS。")
             if code in {"PGRST202", "PGRST205", "42P01", "42883"}:
-                raise CloudBaseError("DB_SCHEMA_NOT_INITIALIZED", "请先执行本版本初始化 SQL，或等待网关刷新 Schema Cache。")
+                raise CloudBaseError("DB_SCHEMA_NOT_INITIALIZED", "请执行匹配版本的增量迁移或等待 Schema Cache 刷新；已有业务库不要重新初始化。")
             if code in {"23505", "23514", "23503"}:
                 raise CloudBaseError("DB_CONSTRAINT_CONFLICT", "数据库约束冲突，请核对食材、数量或关联记录。", 409)
             if code in {"55P03", "57014", "40P01", "40001"}:

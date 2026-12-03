@@ -43,7 +43,7 @@ jobs:
       - name: 安装测试依赖
         run: python -m pip install -r requirements-cloudbase.txt
       - name: 回归测试、HTTP 适配测试及真实 PostgreSQL 事务测试
-        run: python -m pytest -q
+        run: python -m pytest -q --junitxml=test-results.xml
       - name: 安装 Linux Python 3.10 兼容依赖
         run: |
           mkdir -p .cloudbase-package/third_party
@@ -53,15 +53,17 @@ jobs:
             --implementation cp --abi cp310 --only-binary=:all:
       - name: 生成无需本地开发环境的初始化 SQL
         run: python scripts/build_cloudbase_sql.py --output ai-fridge-cloudbase-http-init.sql
+      - name: 生成已有数据库专用增量迁移
+        run: python scripts/build_recipe_upgrade.py --output ai-fridge-recipes-cooking-upgrade.sql
       - name: 组装代码、迁移、RPC 和词典
         run: |
           cp -R app migrations scripts cloudbase .cloudbase-package/
           cp alembic.ini scf_bootstrap .cloudbase-package/
-          cp ai-fridge-cloudbase-http-init.sql .cloudbase-package/
+          cp ai-fridge-cloudbase-http-init.sql ai-fridge-recipes-cooking-upgrade.sql .cloudbase-package/
           mkdir -p .cloudbase-package/data
           cp -R ../data/ingredients .cloudbase-package/data/
           chmod +x .cloudbase-package/scf_bootstrap
-          python -c 'import json,os,sys,pathlib; pathlib.Path(".cloudbase-package/BUILD_INFO.json").write_text(json.dumps({"commit":os.environ["GITHUB_SHA"],"python":sys.version,"cloud_verified":False,"http_schema":"cloudbase_http_v1"},ensure_ascii=False,indent=2))'
+          python -c 'import json,os,sys,pathlib; pathlib.Path(".cloudbase-package/BUILD_INFO.json").write_text(json.dumps({"commit":os.environ["GITHUB_SHA"],"python":sys.version,"cloud_verified":False,"http_schema":"cloudbase_http_v1","recipe_schema":"recipes_cooking_v2"},ensure_ascii=False,indent=2))'
           python -m pip list --path .cloudbase-package/third_party --format=json > .cloudbase-package/DEPENDENCIES.json
           cd .cloudbase-package
           zip -qr ../ai-fridge-cloudbase-http.zip . -x '*/__pycache__/*' '*.pyc'
@@ -70,7 +72,7 @@ jobs:
       - name: 验证打包后 HTTP 模式不加载 TCP 引擎且拒绝匿名写入
         run: python deploy/cloudbase/verify_http_mode.py ai-fridge-cloudbase-http.zip
       - name: 记录校验和
-        run: sha256sum ai-fridge-cloudbase-http.zip ai-fridge-cloudbase-http-init.sql > SHA256SUMS.txt
+        run: sha256sum ai-fridge-cloudbase-http.zip ai-fridge-cloudbase-http-init.sql ai-fridge-recipes-cooking-upgrade.sql > SHA256SUMS.txt
       - name: 仅上传全部测试通过的部署包
         uses: actions/upload-artifact@v4
         with:
@@ -78,6 +80,8 @@ jobs:
           path: |
             backend/ai-fridge-cloudbase-http.zip
             backend/ai-fridge-cloudbase-http-init.sql
+            backend/ai-fridge-recipes-cooking-upgrade.sql
+            backend/test-results.xml
             backend/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 7

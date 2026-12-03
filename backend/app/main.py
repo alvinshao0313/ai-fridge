@@ -21,6 +21,8 @@ app.include_router(api_router, prefix=settings.api_v1_prefix)
 if settings.database_backend == "cloudbase_http":
     from app.recipes.routes import router as recipe_router
     app.include_router(recipe_router, prefix=settings.api_v1_prefix)
+    from app.cooking.routes import router as cooking_router
+    app.include_router(cooking_router, prefix=settings.api_v1_prefix)
 
 
 @app.get("/health")

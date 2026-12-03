@@ -1,0 +1,16 @@
+{
+  "schema": "recipes_v2",
+  "version": "2026-12-03.1",
+  "review_status": "project_template_not_food_safety_certification",
+  "note": "结构化原创参考模板；未作营养或完整过敏原认证。",
+  "overrides": {
+    "cabbage": {
+      "optional_ingredients": [
+        {
+          "name": "醋",
+          "note": "步骤中的少量醋可不放"
+        }
+      ]
+    }
+  }
+}

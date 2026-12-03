@@ -135,6 +135,14 @@ class FakeCloud:
         if action=='list_ingredients': return [{'id':'i1','canonical_name':'西红柿'},{'id':'i2','canonical_name':'鸡蛋'}]
         if action=='list_batches': return [dict(id='b1',household_id=HOME,ingredient_id='i1',purchased_at='2026-12-01',lots=[{'id':A,'current_weight_g':750,'current_count':5,'quantity_unit':'个'}]),dict(id='b2',household_id=HOME,ingredient_id='i2',purchased_at='2026-12-01',lots=[{'id':EGG,'current_weight_g':None,'current_count':5,'quantity_unit':'个'}])]
         raise AssertionError('不得调用写入RPC: '+action)
+    def rpc_v2(self,action,payload):
+        assert action=='snapshot'
+        self.calls.append((action,deepcopy(payload)))
+        return {'household_id':HOME,'schema_version':'recipes_cooking_v2','as_of':'2026-12-02T12:00:00+08:00',
+          'ingredients':[{'id':'i1','canonical_name':'西红柿'},{'id':'i2','canonical_name':'鸡蛋'}],
+          'lots':[{'id':A,'batch_id':'b1','household_id':HOME,'ingredient_id':'i1','ingredient_name':'西红柿','current_weight_g':750,'current_count':5,'quantity_unit':'个','purchased_at':'2026-12-01'},
+                  {'id':EGG,'batch_id':'b2','household_id':HOME,'ingredient_id':'i2','ingredient_name':'鸡蛋','current_count':5,'quantity_unit':'个','purchased_at':'2026-12-01'}]}
+
 
 
 @pytest.fixture
@@ -150,18 +158,17 @@ def test_api_rejects_anonymous(api):
     c,f=api;r=c.get('/api/v1/recipes/recommendations',params={'household_id':HOME});assert r.status_code==401;assert not f.calls
 
 
-def test_api_get_reads_two_existing_rpc_only(api):
+def test_api_get_reads_one_persisted_snapshot_only(api):
     c,f=api;r=c.get('/api/v1/recipes/recommendations',params={'household_id':HOME},headers={'X-AI-Fridge-Test-Token':SECRET})
-    assert r.status_code==200;assert r.json()['read_only'];assert r.json()['freshness_persisted'] is False
-    assert len(f.calls)==2;assert f.calls[1][1]['household_id']==HOME
+    assert r.status_code==200;assert r.json()['read_only'];assert r.json()['freshness_persisted'] is True
+    assert len(f.calls)==1;assert f.calls[0][1]['household_id']==HOME
     assert SECRET not in r.text
 
 
-def test_api_post_uses_server_stock_and_request_hints(api):
+def test_api_post_rejects_request_hints_instead_of_overriding_saved_state(api):
     c,f=api;h={'X-AI-Fridge-Test-Token':SECRET}
     r=c.post('/api/v1/recipes/recommendations',headers=h,json={'household_id':HOME,'mode':'selected','selected_lot_ids':[A],'freshness_hints':[{'lot_id':A,'state':'use_soon'}]})
-    assert r.status_code==200;assert r.json()['freshness_source']=='request_hints'
-    assert pick(r.json(),'tomato-eggs')['priority_score']==3;assert len(f.calls)==2
+    assert r.status_code==422;assert not f.calls  # 新版必须通过版本化保存接口写参考，不接受请求覆盖。
 
 
 def test_api_post_disallows_forged_stock(api):

@@ -1,0 +1,20 @@
+name: 导出当前分支审查源码
+on:
+  push:
+    branches: ['feat/recipe-cooking-v2']
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: 仅导出已提交文件，不包含 Git 凭证和运行环境
+        run: git archive --format=zip --output=repo-source.zip HEAD
+      - uses: actions/upload-artifact@v4
+        with:
+          name: source-${{ github.sha }}
+          path: repo-source.zip
+          retention-days: 7
+          if-no-files-found: error

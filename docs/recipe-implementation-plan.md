@@ -52,3 +52,24 @@
 ## 8. English
 
 Use a versioned recipe catalogue and deterministic inventory matching. Persist lot-scoped freshness metadata and implement atomic, idempotent cooking confirmation/reversal. Keep home as a dashboard and selection inside Recipes. AI remains optional and disabled. CI validation, browser demos and live CloudBase acceptance are separate milestones.
+
+## 9. 远端核验与状态更正（2026-12-03）
+
+本节是对 GitHub 实际分支、提交和工作流结果的核验，不改动前面的需求范围。第 2 节保留的是计划制定时的初始状态，当前进度以本节的具体证据为准。
+
+- 核验时 `main` 指向 `60284875b399b578fff2280f01079cfdecb602c9`；菜谱开发分支 `feat/recipe-cooking-v2` 已存在代码提交 `d1810d9fef39fac3d6d43a95e7d2e86e3e16dcca`。不能再表述为“相关代码都没有提交到 GitHub”。
+- 该代码提交包含逐库存单元新鲜度、统一库存快照、推荐改造、整餐实际用量确认与冲正、增量 SQL、测试和本实施计划。源码已提交不等于完整功能已经验收，也不等于已合并到 main。
+- 对应 push 工作流已返回 completed / success：后端测试 `47018897446`、源码审查导出 `47018897481`、CloudBase 部署包构建 `47018897389`。
+- 部署包工作流中，Python 3.10 配置、回归与 PostgreSQL 事务测试步骤、已有数据库专用增量脚本生成、ZIP 启动检查及 HTTP 模式检查均成功。具体用例数量及覆盖范围以该提交的日志与测试报告为准，本节不把成功状态等同于所有需求都已测试。
+- 历史离线交付包的“89 项通过、15 项跳过”是那个本地交付物的记录，不能直接套用到上述远端提交。整合离线补丁前必须先对比现有分支，不能盲目覆盖已经存在的新实现。
+- 本次状态同步仅更新此文档，用于验证当前 GitHub 文件提交操作；不修改业务代码、工作流、CloudBase 配置或用户库存，不执行数据库迁移。
+- 尚未取得本次新版在用户 CloudBase 上部署、迁移及真实端到端验收的证据；微信／支付宝客户端接线、真机验收、菜谱内容审核仍需单独完成。
+
+证据入口：
+
+- 代码提交：https://github.com/alvinshao0313/ai-fridge/commit/d1810d9fef39fac3d6d43a95e7d2e86e3e16dcca
+- 后端测试：https://github.com/alvinshao0313/ai-fridge/actions/runs/47018897446
+- 源码导出：https://github.com/alvinshao0313/ai-fridge/actions/runs/47018897481
+- 部署包构建：https://github.com/alvinshao0313/ai-fridge/actions/runs/47018897389
+
+English: The remote recipe-cooking-v2 implementation and its successful CI runs have been verified. An earlier local-only handoff is not the current remote status. This documentation update does not deploy to CloudBase or claim device acceptance.

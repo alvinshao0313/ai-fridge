@@ -1,0 +1,76 @@
+name: 前端云端接线与统一图标验收
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feat/frontend-cloud-v3']
+    paths: ['apps/miniprogram/**', 'docs/frontend-cloud-v3.md', '.github/workflows/frontend-ui-check.yml']
+permissions:
+  contents: read
+concurrency:
+  group: frontend-ui-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  frontend:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/miniprogram
+    env:
+      VITE_PRIVATE_TEST_MODE: 'true'
+      VITE_BUILD_COMMIT: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 安装版本化依赖
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+      - name: 记录依赖审计（不掩盖告警）
+        run: node scripts/dependency-audit.mjs
+      - name: 本轮工作区构建工具快照
+        if: contains(github.event.head_commit.message, '[bootstrap]')
+        run: tar -czf /tmp/frontend-node-tools.tgz node_modules package-lock.json
+      - uses: actions/upload-artifact@v4
+        if: contains(github.event.head_commit.message, '[bootstrap]')
+        with:
+          name: frontend-node-tools
+          path: /tmp/frontend-node-tools.tgz
+          retention-days: 1
+      - name: 类型与业务测试
+        run: |
+          npm run typecheck
+          npm test
+      - name: 三端构建
+        run: |
+          npm run build:weixin
+          npm run build:alipay
+          npm run build:h5
+      - name: 浏览器交互验收
+        run: |
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk
+          npm run test:e2e
+      - name: 组装测试包
+        run: |
+          node scripts/build-assets.mjs
+          mkdir -p ../../frontend-artifacts
+          (cd dist/build/mp-weixin && zip -qr ../../../../../frontend-artifacts/ai-fridge-weixin.zip .)
+          (cd dist/build/mp-alipay && zip -qr ../../../../../frontend-artifacts/ai-fridge-alipay.zip .)
+          (cd dist/build/h5 && zip -qr ../../../../../frontend-artifacts/ai-fridge-web.zip .)
+      - name: 保存源码及证据
+        if: always()
+        run: |
+          mkdir -p ../../frontend-artifacts
+          git -C ../.. archive HEAD -o frontend-artifacts/source.zip
+          cp package-lock.json ../../frontend-artifacts/
+          [ ! -f dependency-audit.json ] || cp dependency-audit.json ../../frontend-artifacts/
+          [ ! -d test-results ] || cp -R test-results ../../frontend-artifacts/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frontend-ui-${{ github.sha }}
+          path: frontend-artifacts/
+          retention-days: 7
+          if-no-files-found: error

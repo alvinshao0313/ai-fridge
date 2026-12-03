@@ -1,8 +1,6 @@
-/** 前端运行配置；开发、模拟器和真机使用不同的 API 地址。 */
-const developmentApiBaseUrl = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api/v1'
-
+/** 默认构建只启用演示。私有联调包通过显式构建开关开放会话连接入口，不包含任何密钥。 */
 export const appConfig = {
-  // 微信开发者工具模拟器可访问本机回环地址；真机调试请改成电脑局域网 IP。
-  apiBaseUrl: developmentApiBaseUrl,
+  privateTest: import.meta.env.VITE_PRIVATE_TEST_MODE === 'true',
   requestTimeout: 15000,
+  build: import.meta.env.VITE_BUILD_COMMIT || 'development',
 }

@@ -1,5 +1,13 @@
 # AI Fridge 项目协作说明（Codex / AI Agent）
 
+## 2026-12-04 正式接手入口
+
+- 当前完整交付基线是 `feat/frontend-cloud-v3-ready`，不是旧 `main` 或 `feat/frontend-cloud-v3` 引导分支。先取回并检查最新远端，不要回退覆盖用户工作。
+- 首先阅读 `docs/codex-migration-2026-12-04.md` 与 `docs/codex-start-prompt.md`，再读下面列出的项目文档。旧 `docs/codex-handoff.md` 的 2026-12-02 部署状态是历史，不能据此重做 PG 直连或初始化数据库。
+- 用户已回传后端 d1810d9 / recipes_cooking_v2 的核心 API 验收结果；前端 cb6c4f0 有同源三端构建及模拟浏览器证据。真实 UI→CloudBase 和真机尚未验收，不能把二者混淆。
+- 当前首轮开发目标是手机优先改版，保留现有白底手绘视觉及统一图标。主页展示，选料集中在吃什么；不得另做独立 HTML 业务替代小程序。
+- 每次需求变动必须同步 `docs/product-requirements.md`、`docs/roadmap.md` 和相关 UI/实现规范及 Git 文件。测试、提交、推送、合并、部署分别报告，不假报完成。
+
 ## 语言与协作
 - 中文是主要开发语言：文档、代码注释、Docstring、提交说明以简体中文为主；英文作为辅助。
 - 代码标识符、数据库字段、API 路径使用英文。

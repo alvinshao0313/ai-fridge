@@ -1,6 +1,6 @@
 # 前端云端接线与统一图标 v3
 
-更新日期：2026-12-04。交付分支 `feat/frontend-cloud-v3-ready`，从 `feat/frontend-cloud-v3` 的 `739f6be` 整合基线继续。已验证的代码提交 `cb6c4f06dbe64211c9d3a1f7d62a5ee16322708a`；后端契约基线 `d1810d9` / `recipes_cooking_v2`。本次不合并 main，不自动修改用户云端资源。
+更新日期为 2026-12-04。v3 历史交付分支为 `feat/frontend-cloud-v3-ready`，已验证的业务代码提交为 `cb6c4f06dbe64211c9d3a1f7d62a5ee16322708a`。手机首轮工作分支 `codex/mobile-first-v4` 从该远端分支的 `f58655a` 建立。后端契约为 `d1810d9` 与 `recipes_cooking_v2`。
 
 ## 已实现的界面
 
@@ -39,7 +39,7 @@ CloudBase API Key、数据库密码、腾讯云密钥绝不进入前端。开发
 
 默认可双击 HTML 不开放联网入口；本机演示和真实云端使用不同适配器。云端失败不回退为模拟成功。H5 跨域、小程序合法域名、AppID 与真机行为需要独立验证。
 
-## 实际验证结果
+## v3 历史验证结果
 
 对应 GitHub Actions 运行 47254184039（2026-12-04），已完成并成功：
 
@@ -53,9 +53,38 @@ CloudBase API Key、数据库密码、腾讯云密钥绝不进入前端。开发
 
 构建 artifact：frontend-v3-cb6c4f06dbe64211c9d3a1f7d62a5ee16322708a（ID 15803825792）。代码与需求总览、路线图、变更记录和本指南同分支维护。
 
-本次依赖审计仍有 53 项告警（10 低、16 中、25 高、2 严重），完整报告随 artifact 保存。没有把构建成功当作安全审核通过，也没有使用强制升级隐藏风险。当前交付用于离线演示与受控开发测试，不可公开发布或承载真实个人数据；真实 UI→CloudBase 端到端和微信/支付宝真机尚未验证。
+v3 依赖审计记录 53 项告警（10 低、16 中、25 高、2 严重），历史报告随 artifact 保存。依赖风险及正式权限属于发布门槛。真实 UI→CloudBase、跨域、合法域名、微信与支付宝开发者工具及真机仍待验收。
 
-## 交付方式
+## UI-02 手机首轮
+
+手机首轮沿用同源组件、图标、演示适配器和云端接口，在 `apps/miniprogram` 内开发。移动端的交互规范、证据与状态入口见 [界面规范](ui-design.md) 和 [前端变更记录](frontend-change-log.md)。
+
+接手后在独立工作树复跑整合基线 `f58655a`。本地 Node 22.23.5 环境中，类型检查、68 项单元与契约测试、14 项 Chromium 浏览器用例以及微信、支付宝、H5 构建均通过。
+
+手机首轮改版在本地通过类型检查、68 项单元与契约测试、22 项 Chromium 浏览器用例，以及微信、支付宝、H5 构建。浏览器验收包含 14 项既有回归和 8 项手机专项，0 失败、0 跳过。其中 2 项既有云端契约用例使用隔离 HTTP 替身。真实 UI→CloudBase 仍待联调。
+
+本轮用锁定依赖重新运行 `npm audit --json`，记录 53 项告警（10 低、16 中、25 高、2 严重）。风险仍待整改，属于公开发布门槛。
+
+移动浏览器验收使用 Chromium 的 360、375、390、414、430 CSS px 视口，压力数据包含 40 种食材、41 个库存单元和 21 个位置。检查了长名称、长列表末项、切换筛选和返回后恢复选料位置、分区、空状态、错误、实际用量及撤销。底部安全区用 Chromium 注入 34px，录入和实际用量使用 360×500 CSS px 的缩小视口检查输入聚焦和提交可达性。系统软键盘、设备安全区、微信与支付宝开发者工具及真机尚未验证。
+
+测试在 `apps/miniprogram/test-results/mobile/` 生成六张 H5 视口截图，涵盖 360px 首页、375px 选料、390px 指定批次、414px 长分区名称，以及 430px 长列表末项和用量错误。
+
+本地复现使用锁文件和 CI 的 Node 22。安装 Python `cairosvg==2.8.2` 后在 `apps/miniprogram` 运行以下命令。浏览器契约用例使用私有测试开关与本地 HTTP 替身。用于查看效果的 H5 构建使用 `VITE_PRIVATE_TEST_MODE=false`。
+
+```sh
+npm ci
+npm run typecheck
+npm test
+npm run build:weixin
+npm run build:alipay
+VITE_PRIVATE_TEST_MODE=true npm run build:h5
+npx playwright install chromium
+npm run test:e2e
+```
+
+微信和支付宝构建分别生成 `dist/build/mp-weixin` 与 `dist/build/mp-alipay`，可导入对应开发者工具。演示 H5 关闭私有测试开关后重新构建，使用 `npx vite preview --outDir dist/build/h5` 从本地 HTTP 预览同源产物。
+
+## v3 历史交付方式
 
 源码工作目录为 apps/miniprogram。先 npm ci，安装 Python cairosvg 后运行 icons/typecheck/test/build；依赖已锁定。
 
@@ -63,4 +92,4 @@ CloudBase API Key、数据库密码、腾讯云密钥绝不进入前端。开发
 
 小程序包解压到独立目录后导入对应开发者工具，默认进入演示；不是云函数 ZIP，不要上传到 CloudBase。正式连接与发布前仍须处理依赖风险、权限和真实设备验收。用户现有数据库、云函数与五项环境变量保持不变。
 
-验证工作流：https://github.com/alvinshao0313/ai-fridge/actions/runs/47254184039
+历史验证工作流 [47254184039](https://github.com/alvinshao0313/ai-fridge/actions/runs/47254184039)。

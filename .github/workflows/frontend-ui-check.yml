@@ -3,74 +3,124 @@ on:
   workflow_dispatch:
   push:
     branches: ['feat/frontend-cloud-v3']
-    paths: ['apps/miniprogram/**', 'docs/frontend-cloud-v3.md', '.github/workflows/frontend-ui-check.yml']
+    paths: ['apps/miniprogram/**', 'docs/**', '.github/frontend-transfer/**', '.github/scripts/apply-frontend-transfer.py', '.github/workflows/frontend-ui-check.yml']
 permissions:
   contents: read
 concurrency:
   group: frontend-ui-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  frontend:
+  prepare:
+    if: github.ref == 'refs/heads/feat/frontend-cloud-v3'
     runs-on: ubuntu-22.04
-    timeout-minutes: 15
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    outputs:
+      commit: ${{ steps.ready.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+      - name: 校验并同步同一批源码与文档
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_HEAD: ${{ github.sha }}
+        run: |
+          if [ -d .github/frontend-transfer ]; then
+            python3 .github/scripts/apply-frontend-transfer.py
+            if [ ! -f apps/miniprogram/package-lock.json ]; then
+              gh api repos/${{ github.repository }}/actions/artifacts/15700202745/zip > "$RUNNER_TEMP/frontend-baseline.zip"
+              python3 - <<'PY'
+          import json, os, pathlib, zipfile
+          z = zipfile.ZipFile(pathlib.Path(os.environ['RUNNER_TEMP']) / 'frontend-baseline.zip')
+          names = [n for n in z.namelist() if n == 'package-lock.json']
+          assert len(names) == 1, '基线锁文件不唯一'
+          lock = json.loads(z.read(names[0]))
+          lock['version'] = lock['packages']['']['version'] = '0.3.0'
+          pathlib.Path('apps/miniprogram/package-lock.json').write_text(json.dumps(lock, ensure_ascii=False, indent=2) + '\n')
+          PY
+            fi
+            test "$(git ls-remote origin refs/heads/feat/frontend-cloud-v3 | cut -f1)" = "$EXPECTED_HEAD"
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add --pathspec-from-file="$RUNNER_TEMP/frontend-paths.txt"
+            git rm -r .github/frontend-transfer
+            git commit -m 'feat(frontend): 统一手绘图标并接通库存菜谱与整餐交互'
+            git push origin HEAD:refs/heads/feat/frontend-cloud-v3
+          fi
+      - id: ready
+        run: echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  frontend:
+    needs: prepare
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: apps/miniprogram
     env:
       VITE_PRIVATE_TEST_MODE: 'true'
-      VITE_BUILD_COMMIT: ${{ github.sha }}
+      VITE_BUILD_COMMIT: ${{ needs.prepare.outputs.commit }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.commit }}
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: 安装版本化依赖
-        run: |
-          if [ -f package-lock.json ]; then npm ci; else npm install; fi
-      - name: 记录依赖审计（不掩盖告警）
-        run: node scripts/dependency-audit.mjs
-      - name: 本轮工作区构建工具快照
-        if: contains(github.event.head_commit.message, '[bootstrap]')
-        run: tar -czf /tmp/frontend-node-tools.tgz node_modules package-lock.json
-      - uses: actions/upload-artifact@v4
-        if: contains(github.event.head_commit.message, '[bootstrap]')
+      - uses: actions/setup-python@v5
         with:
-          name: frontend-node-tools
-          path: /tmp/frontend-node-tools.tgz
-          retention-days: 1
+          python-version: '3.12'
+      - name: 图标构建依赖与锁定前端依赖
+        run: |
+          python -m pip install cairosvg==2.8.2
+          npm ci
+      - name: 记录依赖审计（不掩盖告警，测试包不是公开发布版）
+        run: node scripts/dependency-audit.mjs
       - name: 类型与业务测试
         run: |
           npm run typecheck
-          npm test
-      - name: 三端构建
+          npm test -- --reporter=default --reporter=junit --outputFile=unit-results.xml
+      - name: 三端同源码构建
         run: |
           npm run build:weixin
           npm run build:alipay
           npm run build:h5
-      - name: 浏览器交互验收
+      - name: 浏览器交互与模拟云端契约验收
         run: |
           npx playwright install --with-deps chromium
           sudo apt-get install -y fonts-noto-cjk
           npm run test:e2e
-      - name: 组装测试包
+      - name: 组装受控开发者工具测试包
         run: |
           node scripts/build-assets.mjs
           mkdir -p ../../frontend-artifacts
-          (cd dist/build/mp-weixin && zip -qr ../../../../../frontend-artifacts/ai-fridge-weixin.zip .)
-          (cd dist/build/mp-alipay && zip -qr ../../../../../frontend-artifacts/ai-fridge-alipay.zip .)
-          (cd dist/build/h5 && zip -qr ../../../../../frontend-artifacts/ai-fridge-web.zip .)
-      - name: 保存源码及证据
+          (cd dist/build/mp-weixin && zip -qr ../../../../../frontend-artifacts/ai-fridge-weixin-v3.zip .)
+          (cd dist/build/mp-alipay && zip -qr ../../../../../frontend-artifacts/ai-fridge-alipay-v3.zip .)
+          (cd dist/build/h5 && zip -qr ../../../../../frontend-artifacts/ai-fridge-web-private-v3.zip .)
+      - name: 同源码生成无真实连接入口的电脑演示
+        env:
+          VITE_PRIVATE_TEST_MODE: 'false'
+        run: |
+          npm run build:h5
+          node scripts/build-desktop.mjs ../../frontend-artifacts/ai-fridge-frontend-v3-desktop.html
+      - name: 保存源码、文档及验证证据
         if: always()
         run: |
           mkdir -p ../../frontend-artifacts
-          git -C ../.. archive HEAD -o frontend-artifacts/source.zip
+          git -C ../.. archive HEAD -o frontend-artifacts/ai-fridge-frontend-v3-source.zip
           cp package-lock.json ../../frontend-artifacts/
+          [ ! -f unit-results.xml ] || cp unit-results.xml ../../frontend-artifacts/
+          cp ../../docs/frontend-cloud-v3.md ../../frontend-artifacts/README.zh-CN.md
           [ ! -f dependency-audit.json ] || cp dependency-audit.json ../../frontend-artifacts/
           [ ! -d test-results ] || cp -R test-results ../../frontend-artifacts/
+          echo "$VITE_BUILD_COMMIT" > ../../frontend-artifacts/COMMIT.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: frontend-ui-${{ github.sha }}
+          name: frontend-v3-${{ needs.prepare.outputs.commit }}
           path: frontend-artifacts/
           retention-days: 7
           if-no-files-found: error

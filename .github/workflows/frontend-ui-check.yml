@@ -2,7 +2,7 @@ name: 前端云端接线与统一图标验收
 on:
   workflow_dispatch:
   push:
-    branches: ['feat/frontend-cloud-v3']
+    branches: ['feat/frontend-cloud-v3-ready']
     paths: ['apps/miniprogram/**', 'docs/**', '.github/frontend-transfer/**', '.github/scripts/apply-frontend-transfer.py', '.github/workflows/frontend-ui-check.yml']
 permissions:
   contents: read
@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   prepare:
-    if: github.ref == 'refs/heads/feat/frontend-cloud-v3'
+    if: github.ref == 'refs/heads/feat/frontend-cloud-v3-ready'
     runs-on: ubuntu-22.04
     timeout-minutes: 5
     permissions:
@@ -43,13 +43,13 @@ jobs:
           pathlib.Path('apps/miniprogram/package-lock.json').write_text(json.dumps(lock, ensure_ascii=False, indent=2) + '\n')
           PY
             fi
-            test "$(git ls-remote origin refs/heads/feat/frontend-cloud-v3 | cut -f1)" = "$EXPECTED_HEAD"
+            test "$(git ls-remote origin refs/heads/feat/frontend-cloud-v3-ready | cut -f1)" = "$EXPECTED_HEAD"
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
             git add --pathspec-from-file="$RUNNER_TEMP/frontend-paths.txt"
             git rm -r .github/frontend-transfer
             git commit -m 'feat(frontend): 统一手绘图标并接通库存菜谱与整餐交互'
-            git push origin HEAD:refs/heads/feat/frontend-cloud-v3
+            git push origin HEAD:refs/heads/feat/frontend-cloud-v3-ready
           fi
       - id: ready
         run: echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"

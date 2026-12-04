@@ -1,6 +1,27 @@
 {
- "name":"AI Fridge","appid":"__UNI__AIFRIDGE","description":"开源家庭食材库存 · 私有开发测试","versionName":"0.1.1","versionCode":"11","transformPx":false,
- "h5":{"title":"AI Fridge · 我的厨房","router":{"mode":"hash"}},
- "mp-weixin":{"appid":"","setting":{"urlCheck":true},"usingComponents":true},
- "mp-alipay":{"usingComponents":true}
+  "name": "AI Fridge",
+  "appid": "__UNI__AIFRIDGE",
+  "description": "开源家庭食材库存 · 私有开发测试",
+  "versionName": "0.3.0",
+  "versionCode": "30",
+  "transformPx": false,
+  "h5": {
+    "title": "AI Fridge · 我的厨房",
+    "router": {
+      "mode": "hash"
+    }
+  },
+  "mp-weixin": {
+    "appid": "",
+    "setting": {
+      "urlCheck": true
+    },
+    "usingComponents": true
+  },
+  "mp-alipay": {
+    "usingComponents": true
+  },
+  "uniStatistics": {
+    "enable": false
+  }
 }

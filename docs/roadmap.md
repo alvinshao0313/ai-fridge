@@ -57,3 +57,7 @@
 ## English
 
 V0.1 prioritizes reliable inventory primitives and household authorization. V0.2 adds the virtual fridge and shopping imports. V0.3 adds cooking sessions and recipe recommendations.
+
+## 2026-12-04 前端集成进展
+
+前面的历史勾选不是本次验收结论。前端 v3 已实现同源三端页面、105 食材与21操作统一图标、首页与选料职责分离、v2快照/推荐/逐批新鲜度/整餐实际用量与撤销适配器。构建与浏览器结果以对应 CI 为准。私有真实云端/真机验收未完成；位置编辑移位删除、登录、菜谱质量扩充和依赖安全整改仍待处理。详见 frontend-cloud-v3.md。

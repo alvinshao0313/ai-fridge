@@ -1,17 +1,16 @@
 {
   "pages": [
-    {"path":"pages/home/index","style":{"navigationBarTitleText":"AI Fridge · 我的厨房"}},
-    {"path":"pages/inventory/index","style":{"navigationBarTitleText":"食材库存"}},
-    {"path":"pages/history/index","style":{"navigationBarTitleText":"厨房记录"}},
-    {"path":"pages/add-ingredient/index","style":{"navigationBarTitleText":"添加食材"}},
-    {"path":"pages/batch-detail/index","style":{"navigationBarTitleText":"批次详情"}},
-    {"path":"pages/consume/index","style":{"navigationBarTitleText":"记录食材使用"}},
-    {"path":"pages/connection/index","style":{"navigationBarTitleText":"测试环境设置"}}
+    {
+      "path": "pages/home/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "今天吃什么 · AI Fridge"
+      }
+    }
   ],
-  "tabBar":{"color":"#657469","selectedColor":"#315C3A","backgroundColor":"#FFFFFF","borderStyle":"white","list":[
-    {"pagePath":"pages/home/index","text":"厨房"},
-    {"pagePath":"pages/inventory/index","text":"食材"},
-    {"pagePath":"pages/history/index","text":"记录"}
-  ]},
-  "globalStyle":{"navigationBarTextStyle":"black","navigationBarBackgroundColor":"#FFFFFF","backgroundColor":"#FFFFFF"}
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarBackgroundColor": "#FFFFFF",
+    "backgroundColor": "#FFFFFF"
+  }
 }

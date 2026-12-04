@@ -1,0 +1,10 @@
+/** 将同一份 H5 构建离线装成 HTML；不复制另一套业务代码，也不接入真实云端。 */
+import fs from 'node:fs';import path from 'node:path';import {build} from 'esbuild';
+const root=path.resolve('dist/build/h5');const dest=process.argv[2]||'dist/ai-fridge-desktop.html';
+const assets=path.join(root,'assets');const entry=fs.readdirSync(assets).find(f=>/^index-.*\.js$/.test(f));if(!entry)throw Error('请先完成 H5 构建');
+const result=await build({entryPoints:[path.join(assets,entry)],bundle:true,write:false,format:'iife',target:'es2020',minify:true,define:{'import.meta.url':'location.href'},plugins:[{name:'offline-assets',setup(b){b.onLoad({filter:/\.js$/},args=>{let code=fs.readFileSync(args.path,'utf8');code=code.replace(/return indexes\.map\(\(i\) => __vite__mapDeps\.viteFileDeps\[i\]\)/g,'return []');code=code.replace(/(["'])\/static\/icons\/([^"']+\.png)\1/g,(_,q,file)=>JSON.stringify('data:image/png;base64,'+fs.readFileSync(path.join(root,'static/icons',file)).toString('base64')));return {contents:code,loader:'js'}})}}]});
+let css=fs.readdirSync(assets).filter(f=>f.endsWith('.css')).sort((a,b)=>(a.startsWith('uni.')?0:a.startsWith('index-')?1:2)-(b.startsWith('uni.')?0:b.startsWith('index-')?1:2)).map(f=>fs.readFileSync(path.join(assets,f),'utf8')).join('\n');
+const js=result.outputFiles[0].text.replace(/<\/script/gi,'<\\/script');
+const fallback=`try{void window.localStorage.length}catch(e){const memory=new Map();Object.defineProperty(window,"localStorage",{value:{getItem:k=>memory.has(k)?memory.get(k):null,setItem:(k,v)=>memory.set(k,String(v)),removeItem:k=>memory.delete(k),clear:()=>memory.clear(),key:i=>Array.from(memory.keys())[i]||null,get length(){return memory.size}}});window.__AF_MEMORY_ONLY__=true}`;
+const html=`<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Fridge · 同源码电脑演示</title><style>${css}</style></head><body><div id="app"></div><script>${fallback};${js}</script></body></html>`;
+fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,html);console.log(`同源离线文件 ${dest} · ${Math.round(html.length/1024)} KB`);

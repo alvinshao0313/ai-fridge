@@ -269,3 +269,11 @@ AI 适合处理商品文字/图片抽取、别名匹配候选、菜谱候选生�
 ### English summary
 
 AI Fridge prioritizes reliable household inventory before recipe generation. This document preserves established product decisions and separates them from proposed implementation details. AI produces reviewable candidates; authorization, inventory accounting, transactions and cost controls remain deterministic backend responsibilities. This documentation update does not imply a production release, cloud deployment or completed acceptance testing.
+
+## 2026-12-04 前端集成增补（不替换既有需求）
+
+实际前端分支 `feat/frontend-cloud-v3` 统一首页看板、「吃什么」选料、批次库存、新鲜度参考、整餐实际消耗与撤销。设计沿用白底方案 B，105 食材 + 21 操作图标使用统一组件；细分类沿用 11 大类 / 33 细类。三端与电脑预览来自同一工程，不再把独立离线原型当作上线。
+
+云端位置现阶段只接通读取、分区筛选和新增；改名、排序、移位、删除前迁移仍是未完成需求，不得静默删除。正式登录、真机验收、依赖审计整改、菜谱扩容审核均未因这轮前端工作自动完成。接口替身通过不等于使用用户 CloudBase 的端到端验收。
+
+详细范围、构建方式和证据位置：[前端云端接线与统一图标 v3](frontend-cloud-v3.md)。

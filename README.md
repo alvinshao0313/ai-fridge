@@ -73,3 +73,7 @@ AI Fridge is an open-source household food inventory manager for WeChat and Alip
 V0.1 focuses on batch-based inventory, independent count/weight measurements, storage locations, auditable inventory events, and a reliable backend foundation.
 
 See the Chinese documentation above for setup and project status. English documentation and API descriptions will be added alongside the Chinese version as the project evolves.
+
+## 前端 v3 私有联调
+
+[前端云端接线、图标与交付边界](docs/frontend-cloud-v3.md)。`feat/frontend-cloud-v3` 的 H5 / 微信 / 支付宝共享一个前端工程；默认演示，明确连接后才用真实 API。不要把前端 ZIP 上传到云函数。现有数据库无需为前端重跑初始化 SQL。
